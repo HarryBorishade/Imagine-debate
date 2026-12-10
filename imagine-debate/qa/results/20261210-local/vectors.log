@@ -1,0 +1,17 @@
+{"start": "2026-12-10T20:06:57.523459+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "exec", "-T", "db", "psql", "-X", "-U", "postgres", "-f", "/qa/rating-vectors.sql"]}
+BEGIN
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/400 for ranked=0 -> 400/400
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/400 for ranked=1 -> 416/384
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/400 against ranked=0 -> 400/400
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/400 against ranked=1 -> 384/416
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/400 draw ranked=0 -> 400/400
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/400 draw ranked=1 -> 400/400
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 600/400 for ranked=0 -> 600/400
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 600/400 for ranked=1 -> 608/392
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/600 for ranked=0 -> 400/600
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 400/600 for ranked=1 -> 424/576
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 600/400 against ranked=0 -> 600/400
+psql:/qa/rating-vectors.sql:22: NOTICE:  P01-U 600/400 against ranked=1 -> 576/424
+DO
+ROLLBACK
+{"end": "2026-12-10T20:06:58.230166+00:00", "exit_code": 0}

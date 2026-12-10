@@ -1,0 +1,29 @@
+{"start": "2026-12-10T20:05:55.511475+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "exec", "-T", "db", "sh", "/qa/restore.sh"]}
+M03-C source=[216, 133, 1065, 3, 2, 86400, false, true] restored=[216, 133, 1065, 3, 2, 86400, false, true] database=qa_restore_1796933156
+BEGIN
+              set_config
+--------------------------------------
+ 11f6153c-d99c-47e0-b2c3-8eb53617a524
+(1 row)
+
+DO
+               label               | browser_result | service_result | browser_message_insert | browser_debate_update | browser_profile_update
+-----------------------------------+----------------+----------------+------------------------+-----------------------+------------------------
+ J04-C / T03-C privilege inventory | f              | t              | f                      | f                     | f
+(1 row)
+
+ label | cron_installed | cleanup_functions
+-------+----------------+-------------------
+ M02-C | f              | {}
+(1 row)
+
+    label    | retained_user_dates | retained_identity_dates
+-------------+---------------------+-------------------------
+ age-storage |                   0 |                       0
+(1 row)
+
+psql:/qa/catalogue.sql:43: NOTICE:  B03-C / F02-C / O01-U occupied 4387, next 7469, allocated 7469
+DO
+psql:/qa/catalogue.sql:43: NOTICE:  O01-U exhausted keyspace, row delta 0
+ROLLBACK
+{"end": "2026-12-10T20:05:59.075800+00:00", "exit_code": 0}

@@ -1,0 +1,8 @@
+{"start": "2026-12-10T20:00:17.383381+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "browser"]}
+{"id":"S02-C","status":"FAIL","error":"page.goto: net::ERR_CONNECTION_REFUSED at http://web:3000/auth/signup\nCall log:\n  - navigating to \"http://web:3000/auth/signup\", waiting until \"domcontentloaded\"\n","ms":27}
+{"id":"S01-C","status":"FAIL","error":"page.goto: net::ERR_CONNECTION_REFUSED at http://web:3000/\nCall log:\n  - navigating to \"http://web:3000/\", waiting until \"domcontentloaded\"\n","ms":64}
+{"id":"K05-C/browser","status":"FAIL","error":"page.goto: net::ERR_CONNECTION_REFUSED at http://web:3000/contact\nCall log:\n  - navigating to \"http://web:3000/contact\", waiting until \"domcontentloaded\"\n","ms":20}
+{"id":"A02-C/browser","status":"FAIL","error":"page.goto: net::ERR_CONNECTION_REFUSED at http://web:3000/auth/signup\nCall log:\n  - navigating to \"http://web:3000/auth/signup\", waiting until \"domcontentloaded\"\n","ms":22}
+{"id":"B02-C/browser","status":"FAIL","error":"page.goto: net::ERR_CONNECTION_REFUSED at http://web:3000/debate/create\nCall log:\n  - navigating to \"http://web:3000/debate/create\", waiting until \"domcontentloaded\"\n","ms":14}
+
+{"end": "2026-12-10T20:00:21.373404+00:00", "exit_code": 1}

@@ -70,18 +70,6 @@ const TOPIC_PRESETS: Record<string, { topic: string; description: string }> = {
   },
 };
 
-async function generateUniqueCode(): Promise<string | null> {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const code = Math.floor(1000 + Math.random() * 9000).toString();
-    const { data, error } = await supabase.rpc("check_debate_code", {
-      p_code: code,
-    });
-    if (error) throw error;
-    if (!data?.[0]) return code;
-  }
-  return null;
-}
-
 function CreateDebateContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -99,7 +87,6 @@ function CreateDebateContent() {
       timePerTurn: 120,
     };
   });
-  const [createdCode, setCreatedCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -107,7 +94,6 @@ function CreateDebateContent() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    let createdDebateId: string | null = null;
 
     try {
       const {
@@ -120,55 +106,19 @@ function CreateDebateContent() {
         return;
       }
 
-      const code = await generateUniqueCode();
-      if (!code) {
-        setError("Could not generate a unique code. Please try again.");
-        setLoading(false);
-        return;
-      }
-
-      const { error: insertError } = await supabase.from("debates").insert({
-        id: code,
-        topic: formData.topic.trim(),
-        description: formData.description.trim() || null,
-        ranked: formData.ranked,
-        format_version: formData.format,
-        time_per_turn: formData.timePerTurn,
-        created_by: session.user.id,
-        status: "waiting",
+      const { data: code, error: createError } = await supabase.rpc("create_debate_room", {
+        p_topic: formData.topic.trim(),
+        p_description: formData.description.trim() || null,
+        p_ranked: formData.ranked,
+        p_format: formData.format,
+        p_seconds: formData.timePerTurn,
+        p_invitee: searchParams.get("invite"),
       });
-
-      if (insertError) {
-        setError(
-          insertError.code === "23505"
-            ? "Code collision — please try again."
-            : insertError.message
-        );
-        setLoading(false);
-        return;
-      }
-
-      createdDebateId = code;
+      if (createError) throw new Error(createError.message);
       trackEvent("debate_created", { ranked: formData.ranked });
-      const invitee = searchParams.get("invite");
-      if (invitee) {
-        const { error: inviteError } = await supabase.rpc("social_send_invite", { p_user_id: invitee, p_debate_id: code });
-        if (inviteError) {
-          setCreatedCode(code);
-          setError("The debate was created, but the friend invitation could not be sent. You can still open the lobby and share its code.");
-          setLoading(false);
-          return;
-        }
-      }
-
       router.push(`/debate/${code}/lobby`);
     } catch (err) {
-      if (createdDebateId) {
-        setCreatedCode(createdDebateId);
-        setError("The debate was created, but the invitation could not be sent. Open the lobby to continue.");
-      } else {
-        setError(err instanceof Error ? err.message : "Failed to create debate.");
-      }
+      setError(err instanceof Error ? err.message : "Could not create the debate.");
       setLoading(false);
     }
   };
@@ -199,7 +149,7 @@ function CreateDebateContent() {
           <p className="text-muted text-sm leading-relaxed">
             {isPreset
               ? "We've pre-filled the topic from your selection. Adjust anything you like, then create your room."
-              : "Set the topic, format, and turn timer. You'll get a 4-digit code to share with your opponent."}
+              : "Choose a topic, a debate format and a time limit for each turn."}
           </p>
         </div>
 
@@ -207,10 +157,10 @@ function CreateDebateContent() {
 
           {error && (
             <div role="alert" className="rounded-lg px-4 py-3 border border-against/25 bg-against/10 text-rose-300 text-sm">
-              {error} {createdCode && <Link className="underline" href={`/debate/${createdCode}/lobby`}>Open lobby</Link>}
+              {error}
             </div>
           )}
-          {searchParams.get("invite") && <p className="rounded-lg border border-line p-3 text-sm text-muted">We will invite your friend after creating the room. Anyone with its room code can still attempt to join.</p>}
+          {searchParams.get("invite") && <p className="rounded-lg border border-line p-3 text-sm text-muted">Only you and your invited friend can enter this room. Your friend can join from Friends.</p>}
 
           {/* Topic */}
           <div className="space-y-1.5">
@@ -219,6 +169,7 @@ function CreateDebateContent() {
             </label>
             <input
               type="text"
+              maxLength={200}
               value={formData.topic}
               onChange={(e) =>
                 setFormData((p) => ({ ...p, topic: e.target.value }))
@@ -239,6 +190,7 @@ function CreateDebateContent() {
               <span className="text-muted-2 font-normal">optional</span>
             </label>
             <textarea
+              maxLength={2000}
               value={formData.description}
               onChange={(e) =>
                 setFormData((p) => ({ ...p, description: e.target.value }))
@@ -343,7 +295,7 @@ function CreateDebateContent() {
             </Link>
             <button
               type="submit"
-              disabled={!formData.topic.trim() || loading || !!createdCode}
+              disabled={!formData.topic.trim() || loading}
               className="flex-1 rounded-lg px-5 py-3 bg-accent hover:bg-accent-strong disabled:bg-white/10 disabled:text-white/30 disabled:cursor-not-allowed text-[#0d1117] text-sm font-semibold transition-colors"
             >
               {loading ? (
@@ -358,7 +310,7 @@ function CreateDebateContent() {
           </div>
         </form>
 
-        {/* Info box */}
+        {!searchParams.get("invite") && (
         <div className="mt-8 rounded-xl px-5 py-4 border border-line bg-surface">
           <p className="text-xs text-muted-2 leading-relaxed">
             Once created, you&apos;ll land in a lobby with your{" "}
@@ -366,7 +318,7 @@ function CreateDebateContent() {
             it with your opponent — they enter it on the join screen to enter the
             same room. The debate starts when both players are ready.
           </p>
-        </div>
+        </div>)}
       </div>
     </div>
   );

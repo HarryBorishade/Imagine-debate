@@ -61,12 +61,12 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="card-panel border-t-2 border-t-accent p-6 sm:p-8">
+            <div id="contact-form" className="card-panel scroll-mt-6 border-t-2 border-t-accent p-6 sm:p-8">
               <h2 className="font-serif text-lg text-[#fffaf0]">
                 Send an enquiry
               </h2>
               <p className="mt-1 text-sm text-muted-2">
-                We only use these details to reply to you.
+                We use these details to respond and, where needed, investigate your concern.
               </p>
               <div className="mt-6">
                 <EnquiryForm />

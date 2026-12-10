@@ -1,0 +1,9 @@
+{"start": "2026-12-10T20:04:38.194818+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "browser"]}
+{"id":"S02-C","status":"PASS","evidence":{"/auth/signup":"Imagine Debate — Debate without the noise.","/community":"Community rules · Imagine Debate","/privacy":"Privacy policy · Imagine Debate","/cookies":"Cookies and browser storage · Imagine Debate","/faq":"FAQ — how Imagine Debate works · Imagine Debate","/contact":"Contact us · Imagine Debate","/sitemap.xml":""},"ms":7104}
+{"id":"S01-C","status":"PASS","evidence":{"acceptedHits":1,"afterWithdrawal":0},"ms":6234}
+{"id":"K05-C/browser","status":"PASS","evidence":"uimxhzk6mw","ms":2457}
+{"id":"A02-C/browser","status":"PASS","evidence":{"twoSignedIn":true},"ms":3492}
+{"id":"B02-C/browser","status":"PASS","evidence":{"code":"5255"},"ms":1354}
+{"id":"L03-C/two-browser","status":"FAIL","error":"locator.click: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'I\\'m ready', exact: true })\n    - locator resolved to <button class=\"w-full rounded-lg px-8 py-4 text-[#0d1117] font-bold text-base transition-colors mb-3 bg-accent hover:bg-accent-strong disabled:bg-white/10 disabled:text-white/30 disabled:cursor-not-allowed\">I'm ready</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <p class=\"text-sm leading-6 text-muted\">…</p> from <div role=\"region","ms":13328}
+
+{"end": "2026-12-10T20:05:15.411465+00:00", "exit_code": 1}

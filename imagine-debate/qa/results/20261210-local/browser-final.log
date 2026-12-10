@@ -1,0 +1,8 @@
+{"start": "2026-12-10T21:01:38.622692+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "browser"]}
+{"id":"S02-C","status":"PASS","evidence":{"/auth/signup":"Imagine Debate — Debate without the noise.","/community":"Community rules · Imagine Debate","/privacy":"Privacy policy · Imagine Debate","/cookies":"Cookies and browser storage · Imagine Debate","/faq":"FAQ — how Imagine Debate works · Imagine Debate","/contact":"Contact us · Imagine Debate","/sitemap.xml":""},"ms":6364}
+{"id":"S01-C","status":"PASS","evidence":{"acceptedHits":1,"afterWithdrawal":0},"ms":5814}
+{"id":"K05-C/browser","status":"PASS","evidence":"uimxi1lhz5","ms":2363}
+{"id":"A02-C/browser","status":"PASS","evidence":{"twoSignedIn":true},"ms":2975}
+{"id":"B02-C/browser","status":"PASS","evidence":{"code":"1405"},"ms":1057}
+{"id":"L03-C/two-browser","status":"PASS","evidence":{"code":"1405","width":375,"turns":8,"keyboardSubmit":true},"ms":4887}
+{"end": "2026-12-10T21:02:05.718331+00:00", "exit_code": 0}

@@ -14,6 +14,7 @@ interface Player {
 }
 
 interface LobbyStatePayload {
+  inviteOnly: boolean;
   players: Player[];
   status: "waiting" | "active" | "completed";
   debateName: string;
@@ -61,6 +62,7 @@ export default function DebateLobby() {
   const loadingRef = useRef(true);
   const everConnectedRef = useRef(false);
 
+  const [inviteOnly, setInviteOnly] = useState(false);
   const [players, setPlayers] = useState<Player[]>([]);
   const [format, setFormat] = useState<"classic_v1" | "open_exchange_v1">("classic_v1");
   const [turnSeconds, setTurnSeconds] = useState(120);
@@ -169,6 +171,7 @@ export default function DebateLobby() {
       });
 
       socket.on("lobby_state", (data: LobbyStatePayload) => {
+        setInviteOnly(data.inviteOnly);
         setPlayers(data.players);
         setFormat(data.format);
         setTurnSeconds(data.timePerTurn);
@@ -292,6 +295,8 @@ export default function DebateLobby() {
         setLoading(false);
       });
 
+      socket.on("room_closed", () => router.replace("/debate/" + debateId + "/outcome"));
+      socket.on("debate_already_completed", () => router.replace("/debate/" + debateId + "/outcome"));
       socket.on("side_conflict", ({ message }: { message: string }) => {
         setReadyError(message || "There was a side selection problem.");
         setIAmReady(false);
@@ -326,7 +331,7 @@ export default function DebateLobby() {
       socketRef.current?.disconnect();
       socketRef.current = null;
     };
-  }, [debateId, isValidDebateId, retryKey]);
+  }, [debateId, isValidDebateId, retryKey, router]);
 
   useEffect(() => {
     if (stage !== "countdown") return;
@@ -511,8 +516,7 @@ export default function DebateLobby() {
             </h2>
 
             <p className="text-muted mb-8 text-sm leading-relaxed">
-              Your debate room is ready. Share the code below with your
-              opponent.
+              {inviteOnly ? "This room is reserved for the host and the invited friend. Open the invitation from Friends to join." : "Share this room code with your opponent."}
             </p>
 
             <div className="rounded-2xl border border-line bg-black/20 p-8 mb-8">
@@ -522,12 +526,12 @@ export default function DebateLobby() {
                 {debateCode}
               </div>
 
-              <button
+              {!inviteOnly && <button
                 onClick={() => navigator.clipboard.writeText(debateCode)}
                 className="rounded-lg px-5 py-2 bg-accent hover:bg-accent-strong text-[#0d1117] text-sm font-semibold transition-colors"
               >
                 Copy code
-              </button>
+              </button>}
             </div>
 
             <div className="text-muted-2 text-sm mb-8 font-mono tabular-nums">

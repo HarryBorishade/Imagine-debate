@@ -405,7 +405,7 @@ function DebateList({ debates }: { debates: Debate[] }) {
 
 function StatusPill({ debate }: { debate: Debate }) {
   if (debate.status === "completed") {
-    const label = debate.ended_reason?.startsWith("forfeit")
+    const label = debate.ended_reason === "safety_stop" ? "closed without score" : debate.ended_reason?.startsWith("forfeit")
       ? "forfeit"
       : debate.winning_side === "draw"
         ? "draw"

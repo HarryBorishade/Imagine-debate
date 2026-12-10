@@ -1,0 +1,2 @@
+{"start": "2026-12-10T19:57:37.563816+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "-w", "/app/frontend", "runner", "node", "node_modules/typescript/bin/tsc", "--noEmit"]}
+{"end": "2026-12-10T19:57:50.340757+00:00", "exit_code": 0}

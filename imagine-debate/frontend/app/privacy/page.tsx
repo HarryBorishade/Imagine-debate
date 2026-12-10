@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const LAST_UPDATED = "20 November 2026";
+const LAST_UPDATED = "10 December 2026";
 
 function Section({
   id,
@@ -215,7 +215,7 @@ export default function PrivacyPage() {
 
             <Section id="children" title="9. Children">
               <p>
-                If you believe a child has provided personal data through {SITE.name}, please contact us so we can investigate and take appropriate action.
+                Players must be 16 or older. We check the date of birth you enter and store an eligibility flag on your account. Other players cannot see it. If you believe someone under 16 has provided personal data through {SITE.name}, please contact us so we can investigate and take appropriate action.
               </p>
             </Section>
 

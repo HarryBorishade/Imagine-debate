@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { OpponentSafety } from "@/components/OpponentSafety";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/supabaseClient";
 import { fetchMessageHistory, type Message } from "@/lib/messageHistory";
@@ -155,6 +156,7 @@ export default function DebateOutcomeWaiting() {
     forPlayerId: string | null;
     againstPlayerId: string | null;
   } | null>(null);
+  const [safetyStop, setSafetyStop] = useState(false);
   const [forfeit, setForfeit] = useState<{
     endedReason: string;
     winningSide: Verdict | null;
@@ -255,6 +257,7 @@ export default function DebateOutcomeWaiting() {
       againstPlayerId: debate.against_player_id,
     });
 
+    setSafetyStop(debate.ended_reason === "safety_stop");
     setForfeit(
       debate.ended_reason?.startsWith("forfeit")
         ? { endedReason: debate.ended_reason, winningSide: debate.winning_side }
@@ -355,6 +358,7 @@ export default function DebateOutcomeWaiting() {
     void loadDebateState().then((debate) => {
       if (
         !debate ||
+        debate.ended_reason === "safety_stop" ||
         initialJudgementStarted.current ||
         debate.appraisal_status === "completed" ||
         // The backend already kicks off judging the moment a debate
@@ -399,14 +403,14 @@ export default function DebateOutcomeWaiting() {
   ]);
 
   useEffect(() => {
-    if (!isValidDebateId || judgement || forfeit) return;
+    if (!isValidDebateId || judgement || forfeit || safetyStop) return;
 
     const timer = window.setInterval(() => {
       setSecondsWaiting((previous) => previous + 1);
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isValidDebateId, judgement, forfeit]);
+  }, [isValidDebateId, judgement, forfeit, safetyStop]);
 
   const waitingTime = useMemo(() => {
     const minutes = Math.floor(secondsWaiting / 60);
@@ -437,6 +441,15 @@ export default function DebateOutcomeWaiting() {
 
   if (!isValidDebateId) return null;
 
+  if (safetyStop) {
+    return <main className="mx-auto max-w-lg space-y-5 px-5 py-12 text-cream">
+      <h1 className="font-serif text-3xl">Debate closed</h1>
+      <p className="text-muted">This debate ended without a score. Both ratings stay the same.</p>
+      <div className="flex flex-wrap gap-2"><OpponentSafety debateId={debateId} /></div>
+      <button className="text-accent underline" onClick={returnToDashboard}>Return to dashboard</button>
+    </main>;
+  }
+
   return (
     <div className="min-h-screen bg-ink text-cream">
       <header className="border-b border-line bg-surface/90 px-6 py-4">
@@ -466,6 +479,7 @@ export default function DebateOutcomeWaiting() {
             </p>
           </div>
 
+          {derivedSide && <div className="flex flex-wrap gap-2"><OpponentSafety debateId={debateId} /></div>}
           <button
             onClick={returnToDashboard}
             className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/8 hover:text-cream"

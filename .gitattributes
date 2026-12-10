@@ -1,0 +1,2 @@
+# The QA shell scripts are bind mounted into Linux containers on Windows.
+imagine-debate/qa/*.sh text eol=lf

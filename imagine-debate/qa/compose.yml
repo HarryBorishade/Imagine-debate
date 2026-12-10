@@ -1,0 +1,70 @@
+name: imagine-debate-qa
+x-app: &app
+  image: imagine-debate-qa-app:local
+  volumes:
+    - ./:/app/qa:ro
+    - ../backend/tests:/app/backend/tests:ro
+  build: {context: .., dockerfile: qa/Dockerfile}
+  environment: &env
+    SUPABASE_URL: http://gateway:8000
+    QA_SIGNING_SECRET: synthetic-local-qa-key-for-disposable-containers-only
+    FRONTEND_URL: http://web:3000
+    HOST: 0.0.0.0
+    PORT: 4000
+services:
+  db:
+    image: postgres:17-alpine
+    environment: {POSTGRES_PASSWORD: qa-local-only}
+    volumes:
+      - ./roles.sql:/docker-entrypoint-initdb.d/001-roles.sql:ro
+      - ../supabase/migrations:/migrations:ro
+      - ../backend/tests:/existing-tests:ro
+      - ./:/qa:ro
+    healthcheck: {test: ["CMD","pg_isready","-U","postgres"], interval: 2s, timeout: 3s, retries: 30}
+  auth:
+    image: public.ecr.aws/supabase/gotrue:v2.188.1
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://gateway:8000
+      GOTRUE_DB_DRIVER: postgres
+      DATABASE_URL: postgres://qa_auth:qa-local-only@db:5432/postgres
+      GOTRUE_SITE_URL: http://web:3000
+      GOTRUE_JWT_SECRET: synthetic-local-qa-key-for-disposable-containers-only
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 10000
+  rest:
+    image: public.ecr.aws/supabase/postgrest:v14.10
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      PGRST_DB_URI: postgres://authenticator:qa-local-only@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: synthetic-local-qa-key-for-disposable-containers-only
+      PGRST_DB_POOL: 40
+  gateway:
+    <<: *app
+    command: ["node","qa/gateway.mjs"]
+  backend:
+    <<: *app
+    command: ["node","qa/start.mjs","backend"]
+  web:
+    <<: *app
+    command: ["node","qa/start.mjs","web"]
+  runner:
+    <<: *app
+    command: ["node","qa/run.mjs"]
+    profiles: [tools]
+  browser:
+    build: {context: ., dockerfile: browser.Dockerfile}
+    volumes:
+      - ./suite.browser.mjs:/test/suite.browser.mjs:ro
+    profiles: [tools]
+    shm_size: 1gb
+networks:
+  default: {internal: true}

@@ -1,0 +1,7 @@
+{"start": "2026-12-10T20:06:56.277778+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "runner", "node", "qa/faults.mjs"]}
+{"id":"H02-U/tier","status":"PASS","ms":1744,"evidence":[["none","gemini-3.5-flash-lite",1],["low","gemini-3.6-flash",2],["close","gemini-3.6-flash",2],["manual","gemini-3.6-flash",2]]}
+{"id":"H05-C","status":"PASS","ms":772,"evidence":{"code":"8272","recovered":true}}
+{"id":"I04-C","status":"FAIL","ms":672,"error":"Cached verdict returned while rating_applied remained false after retry for room 9944\n\nfalse !== true\n","at":["","false !== true",""]}
+{"id":"P04-U","status":"PASS","ms":563,"evidence":{"code":"1718","report":4}}
+
+{"end": "2026-12-10T20:07:02.392092+00:00", "exit_code": 1}

@@ -119,6 +119,7 @@ const OPEN_STAGES: DebateStage[] = [
 ];
 
 interface DebateRoom {
+  inviteOnly: boolean;
   status: DebateStatus;
   readyState: Record<string, boolean>;
   sideChoice: Record<string, Side>;
@@ -149,6 +150,8 @@ const userSockets: Record<string, Set<string>> = {};
 const gracePeriodTimers: Record<string, NodeJS.Timeout> = {};
 const turnTimers: Record<string, NodeJS.Timeout> = {};
 interface DebateMeta {
+  inviteOnly: boolean;
+  creator: string;
   name: string;
   timePerTurn: number;
   status: string;
@@ -157,7 +160,6 @@ interface DebateMeta {
   format: DebateFormat;
 }
 
-const debateMetaCache: Record<string, DebateMeta> = {};
 const pendingDisconnectTimers: Record<string, NodeJS.Timeout> = {};
 
 io.use(async (socket, next) => {
@@ -180,21 +182,14 @@ io.use(async (socket, next) => {
       return next(new Error("Authentication error: invalid token"));
     }
 
-    const metadata = data.user.user_metadata as
-      | {
-          username?: string;
-          name?: string;
-          full_name?: string;
-        }
-      | undefined;
-
+    if (data.user.app_metadata?.debate_age_16 !== true) {
+      return next(new Error("Confirm your age before entering a debate."));
+    }
+    const username = data.user.user_metadata?.username;
     (socket as any).user = {
       id: data.user.id,
-      username:
-        metadata?.username?.trim() ||
-        metadata?.name?.trim() ||
-        metadata?.full_name?.trim() ||
-        "User",
+      username: typeof username === "string" && username.trim() && !containsBlockedLanguage(username)
+        ? username.trim().slice(0, 20) : "Player",
     } satisfies AuthUser;
 
     next();
@@ -237,6 +232,7 @@ function getMessageDebateId(debateId: string): number | null {
 
 function getRoom(debateId: string): DebateRoom {
   rooms[debateId] ??= {
+    inviteOnly: false,
     status: "waiting",
     readyState: {},
     sideChoice: {},
@@ -257,32 +253,22 @@ function getRoom(debateId: string): DebateRoom {
   return rooms[debateId];
 }
 
-/** Applies an Elo-style rating update via the database RPC. The RPC is the
- *  only writer of profiles.rating/wins/losses/draws and is idempotent per
- *  debate, so it's safe to call from every code path that can end a debate
- *  (forfeit-disconnect, forfeit-leave) without risking a double-count. */
-async function applyDebateResult(
-  debateId: string,
-  forPlayerId: string,
-  againstPlayerId: string,
-  winningSide: Side | "draw",
-  endedReason: "ai_judged" | "forfeit_disconnect" | "forfeit_left",
-  ranked: boolean
-): Promise<void> {
-  const { error } = await supabase.rpc("apply_debate_result", {
-    p_debate_id: debateId,
-    p_for_player_id: forPlayerId,
-    p_against_player_id: againstPlayerId,
-    p_winning_side: winningSide,
-    p_ended_reason: endedReason,
-    p_ranked: ranked,
+async function finishForfeit(
+  debateId: string, winner: PlayerInfo | undefined, loser: PlayerInfo,
+  winnerSide: Side | "draw", reason: "forfeit_left" | "forfeit_disconnect"
+) {
+  const { data, error } = await supabase.rpc("finish_debate_forfeit", {
+    p_code: debateId, p_winner: winnerSide, p_reason: reason,
   });
-
-  if (error) {
-    console.error(
-      `❌ Failed to apply rating update for debate ${debateId}:`,
-      error.message
-    );
+  if (error) console.error("Could not finalize forfeit:", error.message);
+  if (data === reason && winner) {
+    io.to(roomKey(debateId)).emit("debate_ended", {
+      reason: reason === "forfeit_left" ? "opponent_left" : "opponent_disconnected", winner, loser,
+    });
+  } else if (!error) {
+    io.to(roomKey(debateId)).emit("room_closed", { debateId });
+  } else {
+    io.to(roomKey(debateId)).emit("join_error", { message: "Could not save the debate result. Please check your dashboard." });
   }
 }
 
@@ -343,6 +329,7 @@ async function persistAndBroadcastMessage(
     return false;
   }
 
+  if (rooms[debateId] !== room || room.status !== "active") return false;
   io.to(roomKey(debateId)).emit("new_message", {
     id: data.id,
     debateId: data.debate_id,
@@ -427,6 +414,7 @@ async function emitDebateCompleted(debateId: string): Promise<void> {
         appraisal_result: null,
       })
       .eq("id", debateId)
+      .eq("status", "active")
       .select("id")
       .maybeSingle();
 
@@ -435,9 +423,8 @@ async function emitDebateCompleted(debateId: string): Promise<void> {
     }
 
     if (!updatedDebate) {
-      throw new Error(
-        `Debate ${debateId} was not found in Supabase and could not be queued.`
-      );
+      io.to(roomKey(debateId)).emit("room_closed", { debateId });
+      return;
     }
 
     console.log(
@@ -476,23 +463,19 @@ async function emitDebateCompleted(debateId: string): Promise<void> {
       details: message,
     });
   } finally {
-    delete debateMetaCache[debateId];
     delete rooms[debateId];
   }
 }
 
 async function fetchDebateMeta(
-  debateId: string
+  debateId: string, playerId: string
 ): Promise<DebateMeta | null> {
-  if (debateMetaCache[debateId]) {
-    return debateMetaCache[debateId];
-  }
-
-  const { data, error } = await supabase
-    .from("debates")
-    .select("topic, time_per_turn, status, appraisal_status, ranked, format_version")
-    .eq("id", debateId)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("socket_room_access", {
+    p_code: debateId, p_player: playerId,
+  }).maybeSingle<{
+    creator: string; topic: string; time_per_turn: number; status: string;
+    appraisal_status: string | null; ranked: boolean; format_version: string; invite_only: boolean;
+  }>();
 
   if (error || !data) {
     console.warn(
@@ -504,6 +487,8 @@ async function fetchDebateMeta(
   }
 
   const meta: DebateMeta = {
+    creator: data.creator,
+    inviteOnly: data.invite_only,
     name: data.topic as string,
     timePerTurn: (data.time_per_turn as number) ?? DEFAULT_TURN_SECONDS,
     status: String(data.status ?? "waiting"),
@@ -518,7 +503,6 @@ async function fetchDebateMeta(
     format: data.format_version === "open_exchange_v1" ? "open_exchange_v1" : "classic_v1",
   };
 
-  debateMetaCache[debateId] = meta;
   return meta;
 }
 
@@ -564,6 +548,7 @@ function emitLobbyState(debateId: string, excludeSocketId?: string) {
 
   io.to(roomKey(debateId)).emit("lobby_state", {
     players,
+    inviteOnly: room?.inviteOnly ?? false,
     status: room?.status ?? "waiting",
     debateName: room?.debateName ?? debateId,
     timePerTurn: room?.timePerTurn ?? DEFAULT_TURN_SECONDS,
@@ -791,48 +776,9 @@ function startGracePeriod(debateId: string, disconnectedUserId: string) {
         (player) => player.id !== disconnectedUserId
       );
 
-      if (remainingPlayers.length > 0) {
-        const winner = remainingPlayers[0];
-
-        io.to(roomKey(debateId)).emit("debate_ended", {
-          reason: "opponent_disconnected",
-          winner: {
-            id: winner.id,
-            username: winner.username,
-          },
-          loser: {
-            id: disconnectedUserId,
-            username: disconnectedUsername,
-          },
-        });
-
-        if (room.turnOrder) {
-          const winnerSide = room.sides[winner.id];
-
-          if (winnerSide) {
-            void applyDebateResult(
-              debateId,
-              room.turnOrder[0],
-              room.turnOrder[1],
-              winnerSide,
-              "forfeit_disconnect",
-              room.ranked
-            );
-          }
-        }
-      } else if (room.turnOrder) {
-        // Both players are gone — there's no one left to declare a winner
-        // over. Close the debate out as a draw so it doesn't linger on both
-        // dashboards as "active" forever with no resolution.
-        void applyDebateResult(
-          debateId,
-          room.turnOrder[0],
-          room.turnOrder[1],
-          "draw",
-          "forfeit_disconnect",
-          room.ranked
-        );
-      }
+      const winner = remainingPlayers[0];
+      void finishForfeit(debateId, winner, { id: disconnectedUserId, username: disconnectedUsername },
+        winner ? room.sides[winner.id] : "draw", "forfeit_disconnect");
 
       delete rooms[debateId];
       return;
@@ -895,36 +841,9 @@ function handleUserLeft(
       excludeSocketId
     ).filter((player) => player.id !== userId);
 
-    if (remainingPlayers.length > 0) {
-      const winner = remainingPlayers[0];
-
-      io.to(roomKey(debateId)).emit("debate_ended", {
-        reason: "opponent_left",
-        winner: {
-          id: winner.id,
-          username: winner.username,
-        },
-        loser: {
-          id: userId,
-          username,
-        },
-      });
-
-      if (room.turnOrder) {
-        const winnerSide = room.sides[winner.id];
-
-        if (winnerSide) {
-          void applyDebateResult(
-            debateId,
-            room.turnOrder[0],
-            room.turnOrder[1],
-            winnerSide,
-            "forfeit_left",
-            room.ranked
-          );
-        }
-      }
-    }
+    const winner = remainingPlayers[0];
+    void finishForfeit(debateId, winner, { id: userId, username },
+      winner ? room.sides[winner.id] : "draw", "forfeit_left");
 
     clearAllPendingDisconnectsForDebate(debateId);
     delete rooms[debateId];
@@ -968,6 +887,48 @@ function handleUserLeft(
   emitLobbyState(debateId, excludeSocketId);
 }
 
+// Blocks, removed friendships and dismissed invitations can come from any tab.
+let checkingAccess = false;
+async function reconcileRoomAccess() {
+  if (checkingAccess) return;
+  const entries = Object.entries(rooms).flatMap(([code, room]) => {
+    const players = room.turnOrder ?? getConnectedPlayers(code).map((player) => player.id);
+    return players.map((player) => ({ code, player }));
+  });
+  if (!entries.length) return;
+  checkingAccess = true;
+  try {
+    const { data, error } = await supabase.rpc("revoked_room_entries", { p_entries: entries });
+    if (error) { console.error("Could not refresh room access:", error.message); return; }
+    for (const { code, player, stopped } of data ?? []) {
+      const room = rooms[code];
+      if (!room) continue;
+      const key = roomKey(code);
+      if (stopped) {
+        clearTurnTimer(code);
+        clearGracePeriod(code);
+        clearAllPendingDisconnectsForDebate(code);
+        delete rooms[code];
+        io.to(key).emit("room_closed", { debateId: code });
+        io.in(key).socketsLeave(key);
+      } else if (room.status === "waiting") {
+        for (const id of userSockets[player] ?? []) {
+          const peer = io.sockets.sockets.get(id);
+          if (!peer?.rooms.has(key)) continue;
+          peer.emit("join_error", { message: "This room is unavailable." });
+          await peer.leave(key);
+        }
+        delete room.sideChoice[player];
+        delete room.readyState[player];
+        emitLobbyState(code);
+      }
+    }
+  } finally { checkingAccess = false; }
+}
+setInterval(() => {
+  void reconcileRoomAccess().catch((error) => console.error("Room access refresh failed:", error));
+}, 2000).unref();
+
 io.on("connection", (socket: Socket) => {
   const user = (socket as any).user as AuthUser;
 
@@ -988,7 +949,7 @@ io.on("connection", (socket: Socket) => {
         return;
       }
 
-      const meta = await fetchDebateMeta(debateId);
+      const meta = await fetchDebateMeta(debateId, user.id);
 
       if (!meta) {
         socket.emit("join_error", {
@@ -1016,8 +977,10 @@ io.on("connection", (socket: Socket) => {
         socket.emit("join_error", { message: "This active debate cannot be resumed after a server restart. Please contact support." });
         return;
       }
+      if (!socket.connected) return;
       const room = getRoom(debateId);
       room.debateName = meta.name;
+      room.inviteOnly = meta.inviteOnly;
       room.timePerTurn = meta.timePerTurn;
       room.ranked = meta.ranked;
       room.format = meta.format;
@@ -1076,7 +1039,9 @@ io.on("connection", (socket: Socket) => {
         return;
       }
 
-      if (!isRejoin && connectedPlayersBeforeJoin.length >= MAX_PLAYERS) {
+      const guestSeatTaken = user.id !== meta.creator &&
+        connectedPlayersBeforeJoin.some((player) => player.id !== meta.creator);
+      if (!isRejoin && (connectedPlayersBeforeJoin.length >= MAX_PLAYERS || guestSeatTaken)) {
         socket.emit("join_error", {
           message: "Room is full.",
         });
@@ -1224,7 +1189,6 @@ io.on("connection", (socket: Socket) => {
             .update({ status: "waiting", for_player_id: null, against_player_id: null, started_at: null })
             .eq("id", debateId).eq("status", "active")
             .eq("for_player_id", forPlayer.id).eq("against_player_id", againstPlayer.id);
-          delete debateMetaCache[debateId];
           if (rollbackError) console.error(`Failed to reopen debate ${debateId}:`, rollbackError.message);
           throw new Error("A player left before the debate started.");
         }
@@ -1240,7 +1204,6 @@ io.on("connection", (socket: Socket) => {
         console.error(`Could not start debate ${debateId}:`, error);
         return;
       }
-      delete debateMetaCache[debateId];
       room.starting = false;
       room.sides = {
         [forPlayer.id]: "for",

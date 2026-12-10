@@ -82,7 +82,7 @@ export default function FriendsPage() {
   }
 
   function block(person: Person) {
-    if (window.confirm(`Block ${person.handle}? This removes your friendship and pending invitations and prevents new debates together. It does not end a debate already in progress.`)) {
+    if (window.confirm(`Block ${person.handle}? This removes your friendship and pending invitations and prevents new debates together. Any active debate together ends without a score or rating change.`)) {
       void action("social_block", { p_user_id: person.user_id }, "Player blocked.");
     }
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BirthDateField, eligibleBirthDate } from "@/components/BirthDateField";
 import Link from "next/link";
 import { supabase } from "@/supabaseClient";
 import { LocalAuthNotice } from "@/components/LocalAuthNotice";
@@ -10,6 +11,7 @@ import {
 } from "@/components/PasswordStrength";
 
 export default function SignupPage() {
+  const [birthDate, setBirthDate] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +27,7 @@ export default function SignupPage() {
   const passwordStrength = evaluatePassword(password);
   const passwordsMatch = password === confirmPassword && password !== "";
   const isFormValid =
-    isValidUsername &&
+    eligibleBirthDate(birthDate) && isValidUsername &&
     isValidEmail &&
     passwordStrength.isAcceptable &&
     passwordsMatch;
@@ -36,6 +38,10 @@ export default function SignupPage() {
     setSuccess("");
     setSignedIn(false);
 
+    if (!eligibleBirthDate(birthDate)) {
+      setError("You must be 16 or older to create an account.");
+      return;
+    }
     if (!isValidUsername) {
       setError("Username must be 3–20 characters.");
       return;
@@ -59,7 +65,7 @@ export default function SignupPage() {
       email,
       password,
       options: {
-        data: { username },
+        data: { username: username.trim(), debate_birth_date: birthDate },
       },
     });
 
@@ -71,6 +77,7 @@ export default function SignupPage() {
       setSuccess(data.session
         ? "Account created. You are signed in and ready to debate."
         : "Check your email for the confirmation link, then sign in and start debating.");
+      setBirthDate("");
       setUsername("");
       setEmail("");
       setPassword("");
@@ -114,6 +121,7 @@ export default function SignupPage() {
           )}
 
           <form onSubmit={handleSignup} className="space-y-5" noValidate>
+            <BirthDateField value={birthDate} onChange={setBirthDate} />
             <div>
               <label htmlFor="username" className="mb-2 block text-sm font-medium text-cream">
                 Username

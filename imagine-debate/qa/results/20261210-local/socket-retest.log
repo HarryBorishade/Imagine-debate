@@ -1,0 +1,18 @@
+{"start": "2026-12-10T20:00:17.153348+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "-w", "/app/backend", "runner", "node", "--test", "tests/socket.integration.test.mjs"]}
+TAP version 13
+# Subtest: room membership and concurrent submissions are enforced by the socket server
+ok 1 - room membership and concurrent submissions are enforced by the socket server
+  ---
+  duration_ms: 4840.385071
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5295.334451
+{"end": "2026-12-10T20:00:24.876920+00:00", "exit_code": 0}

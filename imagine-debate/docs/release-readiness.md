@@ -2,6 +2,8 @@
 
 This checkout starts from pushed commit `af0cf77` and incorporates the interrupted release export supplied by the owner. The five migration records below are reported applied by the supplied handover and release checks. Their SQL is copied exactly from that export and recorded in `supabase/release-migration-records.json`; this session has not independently read production history. No database migrations or Edge Functions were deployed by this session.
 
+The December integration retained the November migration checksums and kept the participant-safety migration after the reconciled social migration. The full sequence applied to a fresh synthetic Docker database. Focused local checks passed for hidden handles in the blocked list, cached verdict rating recovery without an additional provider call, and denial of direct room inserts by authenticated users. The [launch checklist](operations/launch-checklist.md) tracks the remaining public-release work.
+
 ## Migration reconciliation
 
 | Version | Meaning | Local treatment |
@@ -13,10 +15,11 @@ This checkout starts from pushed commit `af0cf77` and incorporates the interrupt
 | 20261121150056 | Owner-only profile reads | Preserve supplied SQL |
 | 20261121151618 | Check cleanup scheduler execution roles | Pending; verification only, no schedule/grant changes |
 | 20261121152000 | Private friends, blocks and invitations | Pending; includes hidden-handle block-list behavior |
+| 20261210193929 | Participant safeguards and server-controlled room creation | Pending; depends on the reconciled November migrations |
 
 The three superseded mode, cleanup and room-insert drafts were removed from the migration directory. The earlier social draft was moved after the reported applied versions. Preserve the reported applied files: make subsequent changes in new migrations. The layout test checks their hashes after normalizing line endings and detects duplicate versions and superseded drafts.
 
-The August migrations (`20260811215436`, `20260816120000`) remain historical repository files. Their remote migration-record status is **unknown**. A schema can contain their effects without recording those versions. Do not infer that there are only two pending migrations on a real target until actual migration history and schema have been reconciled. Do not use `migration repair` or `--include-all` to suppress a mismatch without establishing what actually ran.
+The August migrations (`20260811215436`, `20260816120000`) remain historical repository files. Their remote migration-record status is **unknown**. A schema can contain their effects without recording those versions. Do not infer that there are only the listed pending migrations on a real target until actual migration history and schema have been reconciled. Do not use `migration repair` or `--include-all` to suppress a mismatch without establishing what actually ran.
 
 Use the installed CLI's help and the [official migration deployment guide](https://supabase.com/docs/guides/deployment/database-migrations) to inspect `migration list` and `db push --dry-run` against the explicitly identified staging target. Do not run a normal push during an audit. The repository is not a complete initial database schema; isolated testing below uses a synthetic baseline rather than claiming a fresh project can be built from these migrations alone.
 
@@ -65,7 +68,7 @@ Obtain an isolated schema baseline and synthetic accounts, then verify all appli
 
 The reported production cleanup schedules are hourly at minute 0 and daily at 03:15 UTC, both as postgres. The Docker tests use accelerated synthetic jobs to prove permissions and invocation, not live retention semantics or production execution. Inspect actual job history without exposing stored commands, and verify direct, indirect and external callers. The pending verification detects active commands containing the two function names; missing cron metadata, indirect calls and external schedulers need their own checks.
 
-After staging evidence is reviewed, reconcile history, inspect the target's dry-run plan, apply only the approved pending SQL, deploy Edge Functions, then backend and frontend, and run smoke checks. Record commit/function versions and account for active in-memory rooms before restarting the backend. Existing privacy, support-mailbox and child-safety release gaps remain in `docs/release-privacy-safety.md` and `docs/friends-and-profiles.md`.
+After staging evidence is reviewed, reconcile history, inspect the target's dry-run plan, apply only the approved pending SQL, deploy Edge Functions, then backend and frontend, and run smoke checks. Record commit/function versions and account for active in-memory rooms before restarting the backend. Existing privacy, support-mailbox and child-safety release gaps remain in the [launch checklist](operations/launch-checklist.md) and [friends and profiles guide](product/friends-and-profiles.md).
 
 
 Password recovery follow-up: see [password recovery](password-recovery.md). The new reset route is verified with the real local inbox and must be added to hosted Auth redirect configuration and checked with hosted email delivery before rollout.

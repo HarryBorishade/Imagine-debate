@@ -35,13 +35,21 @@ test("room membership and concurrent submissions are enforced by the socket serv
     res.setHeader("Content-Type", "application/json");
     if (url.pathname === "/auth/v1/user") {
       const token = (req.headers.authorization || "").replace(/^Bearer /, "");
-      res.end(JSON.stringify({ id: token, user_metadata: { username: token } }));
+      res.end(JSON.stringify({ id: token, app_metadata: { debate_age_16: true }, user_metadata: { username: token } }));
       return;
     }
-    if (url.pathname === "/rest/v1/debates" && req.method === "GET") {
-      const status = url.searchParams.get("id") === "eq.9876" ? "active" : "waiting";
-      const timePerTurn = url.searchParams.get("id") === "eq.1111" ? 1 : 120;
-      res.end(JSON.stringify([{ topic: "Test motion", time_per_turn: timePerTurn, status, appraisal_status: null, ranked: false, format_version: "open_exchange_v1" }]));
+    if (url.pathname === "/rest/v1/rpc/revoked_room_entries") {
+      res.end("[]");
+      return;
+    }
+    if (url.pathname === "/rest/v1/rpc/socket_room_access") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const { p_code: code } = JSON.parse(body);
+      const row = { creator: "player-a", topic: "Test motion", time_per_turn: code === "1111" ? 1 : 120,
+        status: code === "9876" ? "active" : "waiting", appraisal_status: null,
+        ranked: false, format_version: "open_exchange_v1", invite_only: false };
+      res.end(JSON.stringify(req.headers.accept?.includes("object") ? row : [row]));
       return;
     }
     if (url.pathname === "/rest/v1/debates" && req.method === "PATCH") {

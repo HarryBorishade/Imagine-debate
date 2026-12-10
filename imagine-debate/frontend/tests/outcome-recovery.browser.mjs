@@ -22,7 +22,7 @@ const fake = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', '*'); res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS'); res.setHeader('Content-Type', 'application/json');
   if (req.method === 'OPTIONS') { res.end(); return; }
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/auth/v1/user') { res.end(JSON.stringify({ id: '00000000-0000-0000-0000-000000000001', user_metadata: {} })); return; }
+  if (url.pathname === '/auth/v1/user') { res.end(JSON.stringify({ id: '00000000-0000-0000-0000-000000000001', app_metadata: { debate_age_16: true }, user_metadata: {} })); return; }
   if (url.pathname === '/rest/v1/debates') {
     debateReads++;
     res.end(JSON.stringify({ id: '1234', topic: 'Synthetic outcome', format_version: 'classic_v1', appraisal_status: 'completed', appraisal_error: null, appraisal_result: appraisal, rating_applied: finalized, for_player_id: '00000000-0000-0000-0000-000000000001', against_player_id: '00000000-0000-0000-0000-000000000002', ended_reason: finalized ? 'ai_judged' : null, winning_side: finalized ? 'for' : null })); return;
@@ -51,7 +51,7 @@ async function main() {
   websocket.onmessage = (event) => { const message = JSON.parse(event.data); const entry = pending.get(message.id); if (entry) { pending.delete(message.id); if (message.error) entry.reject(new Error(message.error.message)); else entry.resolve(message.result); } };
   const command = (method, params = {}) => new Promise((resolve, reject) => { const id = ++sequence; pending.set(id, { resolve, reject }); websocket.send(JSON.stringify({ id, method, params })); });
   const evaluate = async (expression) => { const value = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (value.exceptionDetails) throw new Error('Browser evaluation failed'); return value.result.value; };
-  const session = { access_token: 'local-player-only', refresh_token: 'local-unused', token_type: 'bearer', expires_at: Math.floor(Date.now()/1000)+3600, expires_in: 3600, user: { id: '00000000-0000-0000-0000-000000000001', aud: 'authenticated', user_metadata: {} } };
+  const session = { access_token: 'local-player-only', refresh_token: 'local-unused', token_type: 'bearer', expires_at: Math.floor(Date.now()/1000)+3600, expires_in: 3600, user: { id: '00000000-0000-0000-0000-000000000001', aud: 'authenticated', app_metadata: { debate_age_16: true }, user_metadata: {} } };
   await command('Page.enable'); await command('Runtime.enable');
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `if(location.port===${JSON.stringify(String(appPort))}) localStorage.setItem('sb-127-auth-token',${JSON.stringify(JSON.stringify(session))});` });
   await command('Page.navigate', { url: `http://127.0.0.1:${appPort}/debate/1234/outcome` });

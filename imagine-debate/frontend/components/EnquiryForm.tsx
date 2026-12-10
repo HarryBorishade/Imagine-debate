@@ -15,6 +15,7 @@ export function EnquiryForm() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [category, setCategory] = useState("");
   const [message, setMessage] = useState("");
   // Honeypot: a real user never sees or fills this; bots usually do.
   const [website, setWebsite] = useState("");
@@ -24,11 +25,14 @@ export function EnquiryForm() {
 
   const trimmedName = name.trim();
   const trimmedMessage = message.trim();
+  const prefix = category ? `[${category}]\n\n` : "";
+  const messageLimit = MAX_MESSAGE - prefix.length;
   const isValidEmail = EMAIL_RE.test(email.trim());
   const canSubmit =
     trimmedName.length >= 2 &&
     isValidEmail &&
     trimmedMessage.length >= 10 &&
+    trimmedMessage.length <= messageLimit &&
     !submitting;
 
   async function handleSubmit(event: React.FormEvent) {
@@ -53,7 +57,7 @@ export function EnquiryForm() {
       const { error: insertError } = await supabase.from("enquiries").insert({
         name: trimmedName.slice(0, MAX_NAME),
         email: email.trim().slice(0, MAX_EMAIL),
-        message: trimmedMessage.slice(0, MAX_MESSAGE),
+        message: prefix + trimmedMessage,
         user_id: session?.user?.id ?? null,
       });
 
@@ -119,6 +123,30 @@ export function EnquiryForm() {
       </div>
 
       <div>
+        <label htmlFor="enq-category" className="mb-2 block text-sm font-medium text-cream">
+          What are you contacting us about?
+        </label>
+        <select
+          id="enq-category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm text-cream"
+        >
+          <option value="">General enquiry</option>
+          <option>Safety report</option>
+          <option>Online safety complaint</option>
+          <option>Appeal a moderation decision</option>
+          <option>Privacy complaint or request</option>
+        </select>
+        {category && (
+          <p className="mt-2 text-xs text-muted-2">
+            Include a report reference, room code or account handle if it helps us find the issue.
+            Share only the details needed to explain what happened.
+          </p>
+        )}
+      </div>
+
+      <div>
         <label htmlFor="enq-message" className="mb-2 block text-sm font-medium text-cream">
           How can we help?
         </label>
@@ -126,16 +154,20 @@ export function EnquiryForm() {
           id="enq-message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          maxLength={MAX_MESSAGE}
+          maxLength={messageLimit}
+          aria-describedby="enq-message-length"
           rows={6}
           required
           className="w-full resize-y rounded-lg border border-line bg-black/20 px-4 py-3 text-sm leading-6 text-cream placeholder:text-muted-2/60 focus:border-accent focus:outline-none"
           placeholder="Tell us what's on your mind — a bug, a question, or feedback."
         />
-        <div className="mt-1.5 flex justify-between text-xs text-muted-2">
-          <span>{trimmedMessage.length < 10 ? "At least 10 characters." : " "}</span>
+        <div id="enq-message-length" className="mt-1.5 flex justify-between text-xs text-muted-2">
           <span>
-            {message.length}/{MAX_MESSAGE}
+            {trimmedMessage.length < 10 ? "At least 10 characters." :
+              trimmedMessage.length > messageLimit ? "Shorten your message to fit the limit." : ""}
+          </span>
+          <span>
+            {message.length}/{messageLimit}
           </span>
         </div>
       </div>

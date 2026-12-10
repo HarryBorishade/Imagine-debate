@@ -1,0 +1,10 @@
+{"start": "2026-12-10T20:04:26.854663+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "runner", "node", "qa/engine.mjs"]}
+{"id":"C01-U","status":"PASS","ms":1409,"evidence":"assertions passed"}
+{"id":"D01-U","status":"PASS","ms":1219,"evidence":{"code":"5725","turns":14}}
+{"id":"D03-C","status":"PASS","ms":930,"evidence":"Two committed turns; retry received wrong-turn response"}
+{"id":"F03-U","status":"PASS","ms":631,"evidence":"Empty/over-limit create no turn; UTF-8 multiline 100-word argument persisted"}
+{"id":"R02-C","status":"PASS","ms":6681,"evidence":{"code":"8733","stored":1}}
+{"id":"E01-U/E02-C/timeout","status":"PASS","ms":3197,"evidence":{"code":"4445","end":"completed","stored":6}}
+{"id":"G02-C/O03-U","status":"PASS","ms":19024,"evidence":{"code":"5835","graceAnnounced":15,"resumedAt":0,"stillActiveAfterMs":15500}}
+{"id":"G04-C","status":"PASS","ms":1978,"evidence":{"code":"8237","afterRestart":"This active debate cannot be resumed after a server restart. Please contact support.","persisted":1}}
+{"end": "2026-12-10T20:05:04.029820+00:00", "exit_code": 0}

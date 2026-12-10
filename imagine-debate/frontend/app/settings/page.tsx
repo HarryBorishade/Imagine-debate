@@ -110,6 +110,11 @@ export default function SettingsPage() {
       setUser(sessionUser);
       setUsername(sessionUser.user_metadata?.username || "");
       setEmail(sessionUser.email || "");
+      if (session.user.app_metadata.debate_age_16 !== true) {
+        setSocialStatus({ saving: false, error: "Open Friends to confirm your age before setting up discovery." });
+        setLoading(false);
+        return;
+      }
       const { data: social, error: socialError } = await supabase.rpc("social_get_profile");
       if (socialError) {
         setSocialStatus({ saving: false, error: "Friend settings are unavailable. Please try again later." });

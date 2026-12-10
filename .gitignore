@@ -1,4 +1,4 @@
 
 supabase/.temp/
+**/supabase/.temp/
 /vault/
-/imagine-debate/supabase/supabase/.temp/

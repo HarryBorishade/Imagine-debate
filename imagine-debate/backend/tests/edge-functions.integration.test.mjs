@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../../supabase/functions/', import.meta.url);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const serviceKey = 'local-service-only';
-const debate = { id: '1234', topic: 'Synthetic debate', created_by: '00000000-0000-0000-0000-000000000001', for_player_id: '00000000-0000-0000-0000-000000000001', against_player_id: '00000000-0000-0000-0000-000000000002', ranked: true, format_version: 'classic_v1', appraisal_status: 'completed', appraisal_result: { winner: 'for', summary: 'Cached synthetic verdict' } };
+const debate = { id: '1234', topic: 'Synthetic debate', created_by: '00000000-0000-0000-0000-000000000001', for_player_id: '00000000-0000-0000-0000-000000000001', against_player_id: '00000000-0000-0000-0000-000000000002', ranked: true, format_version: 'classic_v1', status: 'completed', ended_reason: null, appraisal_status: 'completed', appraisal_result: { winner: 'for', summary: 'Cached synthetic verdict' } };
 
 test('Edge Functions enforce identity, recover cached results, and retain reports on notification failure', { timeout: 60000 }, async (t) => {
   let failRatingOnce = true;
@@ -20,7 +20,7 @@ test('Edge Functions enforce identity, recover cached results, and retain report
     if (url.pathname === '/auth/v1/user') {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
       if (!['valid-player', 'valid-outsider'].includes(token)) { res.statusCode = 401; res.end(JSON.stringify({ message: 'Invalid test token' })); return; }
-      res.end(JSON.stringify({ id: token === 'valid-player' ? '00000000-0000-0000-0000-000000000001' : '00000000-0000-0000-0000-000000000003', user_metadata: {} })); return;
+      res.end(JSON.stringify({ id: token === 'valid-player' ? '00000000-0000-0000-0000-000000000001' : '00000000-0000-0000-0000-000000000003', app_metadata: { debate_age_16: true }, user_metadata: {} })); return;
     }
     if (url.pathname.startsWith('/auth/v1/admin/users/') && req.method === 'DELETE') {
       assert.equal(req.headers.authorization, `Bearer ${serviceKey}`);
