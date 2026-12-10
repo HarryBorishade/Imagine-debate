@@ -1,6 +1,6 @@
 ﻿# Friends, invitations and private profiles
 
-The 10 December 2026 changes are in the working tree. Testing and deployment are pending.
+The 10 December 2026 development snapshot includes these features. The [Docker QA report](../../qa/results/20261210-local/REPORT.md) records the tests and remaining issues. The initial signup response can echo the supplied birth date, and the blocked list can show an opted-out handle.
 
 ## Playing and connecting
 
@@ -23,5 +23,5 @@ The December migration is `supabase/migrations/20261210193929_participant_safety
 1. Coordinate with the other Supabase session: inspect live schema, grants, all policies and migration history, and obtain a backup that passes a complete restore test. The previous backup had an unresolved function-execution permission mismatch. Test against an isolated staging copy first. The older debate-format migration is also not confirmed live; align the debate-format, friends and participant-safety migrations with the backend, frontend and Edge Function deployments in a reviewed order.
 2. Run `backend/tests/social-fixture.sql`, the migration, and `backend/tests/social-rls.sql` only on a fresh disposable local Supabase instance using test users. The SQL tests cover owner-only profile reads, direct-access denial, exact opt-in search, case-insensitive uniqueness, rate limiting, sender/recipient authorization, friend acceptance, invitations, blocking and the debate-start guard. Also perform two-account UI tests in staging; no production account or real friend invitation was used here.
 3. Test age boundaries, existing accounts, exclusive invitations, dismissal, blocking from another tab, concurrent sends and forfeits, post-debate reporting, and unchanged ratings after a safety closure. Confirm the email identity and Auth record do not retain the submitted date of birth. Review logs, templates and other integrations separately.
-4. Assess risks for 16- and 17-year-olds, staffing, abuse monitoring, and whether the service needs stronger age assurance. See the privacy and safety release checklist.
+4. Assess risks for 16- and 17-year-olds, staffing, abuse monitoring, and whether the service needs stronger age assurance. See the [privacy and safety release checklist](../operations/release-privacy-safety.md).
 5. Review data retention and erasure for connections, invitations, rate-limit rows and blocked lists, privacy disclosures, legal bases and notifications with the operator/adviser. Foreign keys cascade on account deletion, but the live deletion function and provider/backups must be verified separately.

@@ -1,6 +1,6 @@
 # Proposal: a more interactive Imagine Debate
 
-Status: The first version is implemented locally as **Open exchange**, alongside the existing Structured mode. A read-only check on 20 November 2026 found that the specified live Supabase project lacked the mode column and unranked constraint, and did not list the delete-account Edge Function. No database changes or deployments were made. The repository does not contain a complete baseline schema, so verify the actual database before applying the migration. The original proposal below includes future ideas that are not yet implemented.
+The December development snapshot includes **Open Exchange** alongside Structured mode. The [QA report](../../qa/results/20261210-local/REPORT.md) covers both modes. Use the [deployment guide](../operations/deployment.md) to reconcile the database before staging. The original proposal after the implementation summary records earlier design decisions and ideas for future work.
 
 ## Implemented first version and deployment
 
@@ -38,7 +38,7 @@ The opportunity is to reduce waiting and let players respond to a specific claim
 - A timeout can auto-submit the latest synced draft, or skip an empty turn; explicit passes also advance. A disconnect pauses the timer for a 15-second grace period; leaving or failing to reconnect can forfeit. Normal completion queues AI appraisal; forfeits use a different result path.
 - `messages` stores the sender, side, content, `argument_part`, `stage_index` and `turn_index`. History and outcome pages use these fields; `debates.id` is text while `messages.debate_id` is a bigint in the checked-in function. The outcome page contains its own mapping of stage labels.
 - `supabase/functions/judge-debate/index.ts` reads the ordered transcript and asks Gemini to score logic, evidence, rebuttal, clarity and conduct, each out of 20. It requires at least one message per side, stores appraisal on `debates` and applies ranked results through `apply_debate_result`. It may request a stronger review. Ranked/unranked and reporting were added in the later checked-in migration. These observations describe code, not verified production configuration.
-- `General Architecture.txt` and `Tech Stack.txt` are older planning notes, not authoritative descriptions: for example, the running debate engine is Socket.IO, not solely Supabase Realtime, and the current judge stores results on `debates` rather than the proposed `judge_results` table.
+- The [historical architecture and technology notes](../archive/README.md) record early design options. The implemented debate engine uses Socket.IO, and the judge stores results on `debates`.
 
 ## Implementation and Supabase work
 

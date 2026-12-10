@@ -1,6 +1,6 @@
 # Release: privacy and safety work
 
-Status: working-tree changes, not a legal opinion or confirmation of App Store approval. The operator is an individual. The owner has not confirmed that the existing support email mailbox exists or is monitored. The minimum playing age is 16, including 16- and 17-year-olds. Live Supabase, hosting configuration, data retention, email delivery and production policies have not been verified. Do not publish the privacy policy as a final account of actual processing until the operator confirms it with a suitably qualified adviser.
+The December development snapshot sets the minimum playing age at 16. Confirm the operator's support mailbox, actual data handling and release requirements before using the privacy notice for a public service. The [10 December QA report](../../qa/results/20261210-local/REPORT.md) records open issues with birth date exposure, handle privacy and rating recovery. Address those issues and review the relevant safeguards before opening the service to 16- and 17-year-olds.
 
 ## Implemented locally
 
