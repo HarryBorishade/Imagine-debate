@@ -29,9 +29,18 @@ export default function CommunityPage() {
             <li>Do not post illegal content or attempt to bypass safety measures.</li>
           </ul>
           <p>We use an automated language filter on debate messages, topics, descriptions, usernames and public handles. It can make mistakes and does not catch every form of abuse. Please do not rely on it as the only safeguard.</p>
-          <h2 className="font-serif text-xl text-cream">Report a concern</h2>
-          <p>Use Report in the debate room or outcome to describe what happened. Block opponent closes any active debate together without a score and prevents future debates together. You can also or <Link href="/contact" className="text-accent hover:underline">contact us</Link>{SITE.supportEmail && <> at <a href={`mailto:${SITE.supportEmail}`} className="text-accent hover:underline">{SITE.supportEmail}</a></>}. Include the room code and relevant details, but avoid sharing unnecessary personal information.</p>
-          <p>We may review reports and take action, including restricting access, where appropriate. Reports and account details are handled as explained in our <Link href="/privacy" className="text-accent hover:underline">privacy policy</Link>.</p>
+          <section className="space-y-3" aria-labelledby="report-heading">
+            <h2 id="report-heading" className="font-serif text-xl text-cream">Report content or contact</h2>
+            <p>Use <strong>Report</strong> in the debate room or outcome if you encounter harmful or illegal content. To report a profile or invitation, or if you cannot sign in, select <strong>Safety report</strong> on the <Link href="/contact#contact-form" className="text-accent underline">contact form</Link>.</p>
+            <p><strong>Block opponent</strong> stops future debates between you and closes an active debate without a score. You can still report it afterward.</p>
+            <p>If someone is in immediate danger, <a href="https://www.gov.uk/contact-police" className="text-accent underline">call 999 in the UK</a>.</p>
+          </section>
+          <section className="space-y-3" aria-labelledby="complaints-heading">
+            <h2 id="complaints-heading" className="font-serif text-xl text-cream">Make a complaint or appeal</h2>
+            <p>Use the <Link href="/contact#contact-form" className="text-accent underline">contact form</Link> to complain about how we handle safety concerns or ask us to review a moderation decision. Include the report reference if you have one and briefly explain what happened or why you disagree.</p>
+            {SITE.supportEmail && <p>You can also email <a href={`mailto:${SITE.supportEmail}`} className="text-accent underline">{SITE.supportEmail}</a>.</p>}
+            <p>Share only what we need to find the issue. Avoid copying harmful material into a report. The <Link href="/privacy" className="text-accent underline">privacy policy</Link> explains how we handle report and account details.</p>
+          </section>
         </div>
       </main>
       <SiteFooter />

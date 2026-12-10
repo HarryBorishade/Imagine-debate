@@ -5,7 +5,8 @@ The [buyer and maintainer handover](HANDOVER.md) is the starting point for evalu
 | Area | Documents |
 | --- | --- |
 | Product | [Debate formats](product/debate-format-proposal.md), [friends, invitations and profiles](product/friends-and-profiles.md) |
-| Operations | [Deployment and configuration](operations/deployment.md), [privacy and safety release checklist](operations/release-privacy-safety.md) |
+| Operations | [Launch checklist](operations/launch-checklist.md), [deployment and configuration](operations/deployment.md), [privacy and safety review](operations/release-privacy-safety.md) |
+| Online safety | [UK risk assessment draft](operations/online-safety-assessment.md), [moderation and complaints runbook](operations/moderation-runbook.md), [draft safety terms](operations/online-safety-terms-draft.md) |
 | Developer setup | [Project quick start](../README.md), [frontend notes](../frontend/README.md) |
 | QA evidence | [Docker commands](../qa/README.md), [10 December QA report](../qa/results/20261210-local/REPORT.md) |
 | Screenshots | [Homepage](assets/homepage.png) |

@@ -2,6 +2,8 @@
 
 The December development snapshot sets the minimum playing age at 16. Confirm the operator's support mailbox, actual data handling and release requirements before using the privacy notice for a public service. The [10 December QA report](../../qa/results/20261210-local/REPORT.md) records open issues with birth date exposure, handle privacy and rating recovery. Address those issues and review the relevant safeguards before opening the service to 16- and 17-year-olds.
 
+Use the [launch checklist](launch-checklist.md) to track outstanding decisions and implementation, including the Gemini age restriction. See the [assessment](online-safety-assessment.md) and [moderation runbook](moderation-runbook.md) for the operator's review.
+
 ## Implemented locally
 
 - Privacy and cookie pages include reports, AI judging, analytics consent and the reporting notification provider; unverified 30-day deletion, full deletion and absolute security claims have been removed. A community-rules page is linked from signup, footer and sitemap.

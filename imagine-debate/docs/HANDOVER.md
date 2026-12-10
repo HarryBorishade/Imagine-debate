@@ -44,6 +44,8 @@ The normal flow is signup or sign-in, then room creation or joining, then a Sock
 
 The 10 December Docker ledger accounts for 87 cases. It recorded 25 passes, 4 failures, 35 partial results, 7 blocked cases, 13 unrun cases, 2 deferred cases and 1 inapplicable case. A separate signup-response check failed. Both debate formats completed, including an eight-turn Open Exchange played in two mobile-sized browser sessions. Tests used simulated Gemini responses. The short synthetic 100-player run was a burst observation, so it does not establish sustained capacity or live model performance. [QA report and evidence](../qa/results/20261210-local/REPORT.md)
 
+See the [launch checklist](operations/launch-checklist.md) for the age and AI provider decision, the draft Ofcom assessments and open work.
+
 Before a buyer runs a pilot or opens the app publicly:
 
 1. Fix and retest birth date exposure in the initial signup response, opted-out handles in the blocked list, and recovery when verdict persistence succeeds but the rating write fails.

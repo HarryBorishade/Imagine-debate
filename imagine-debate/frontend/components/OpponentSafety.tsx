@@ -12,7 +12,7 @@ export function OpponentSafety({ debateId, onBlocked }: { debateId: string; onBl
   const [reportReason, setReportReason] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportError, setReportError] = useState("");
-  const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [reportReceipt, setReportReceipt] = useState<{ reference?: string } | null>(null);
 
   const handleSubmitReport = async () => {
     const trimmed = reportReason.trim();
@@ -41,7 +41,10 @@ export function OpponentSafety({ debateId, onBlocked }: { debateId: string; onBl
       }
 
       trackEvent("report_submitted");
-      setReportSubmitted(true);
+      const reportId = data.reportId;
+      setReportReceipt({
+        reference: typeof reportId === "number" || typeof reportId === "string" ? String(reportId) : undefined,
+      });
       setReportReason("");
     } catch (err) {
       setReportError(
@@ -55,7 +58,7 @@ export function OpponentSafety({ debateId, onBlocked }: { debateId: string; onBl
   const closeReportDialog = () => {
     setReportOpen(false);
     setReportError("");
-    setReportSubmitted(false);
+    setReportReceipt(null);
   };
 
   async function blockOpponent() {
@@ -82,7 +85,7 @@ export function OpponentSafety({ debateId, onBlocked }: { debateId: string; onBl
       {reportOpen && (
         <div role="dialog" aria-modal="true" aria-label="Report opponent" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6">
           <div className="w-full max-w-sm card-panel border-t-2 border-t-accent p-6">
-            {reportSubmitted ? (
+            {reportReceipt ? (
               <>
                 <p className="eyebrow mb-3">Report sent</p>
                 <h2 className="font-serif text-xl text-[#fffaf0] mb-3">
@@ -90,6 +93,7 @@ export function OpponentSafety({ debateId, onBlocked }: { debateId: string; onBl
                 </h2>
                 <p className="text-muted text-sm leading-relaxed mb-6">
                   Your report has been recorded.
+                  {reportReceipt.reference && <> Keep reference <strong>{reportReceipt.reference}</strong> if you need to follow up.</>}
                 </p>
                 <button
                   onClick={closeReportDialog}
@@ -120,7 +124,7 @@ export function OpponentSafety({ debateId, onBlocked }: { debateId: string; onBl
                 />
 
                 {reportError && (
-                  <p className="text-rose-400 text-sm mb-3">{reportError}</p>
+                  <p role="alert" className="text-rose-400 text-sm mb-3">{reportError}</p>
                 )}
 
                 <div className="flex gap-2">
