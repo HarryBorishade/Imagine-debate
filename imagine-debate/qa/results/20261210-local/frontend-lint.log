@@ -1,0 +1,12 @@
+{"start": "2026-12-10T19:57:39.745313+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "-w", "/app/frontend", "runner", "npm", "run", "lint"]}
+
+> frontend@0.1.0 lint
+> eslint
+
+
+/app/frontend/app/debate/[debateId]/lobby/page.tsx
+  334:6  warning  React Hook useEffect has a missing dependency: 'router'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 1 problem (0 errors, 1 warning)
+
+{"end": "2026-12-10T19:57:56.665061+00:00", "exit_code": 0}

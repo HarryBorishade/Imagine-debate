@@ -15,8 +15,20 @@ export const metadata: Metadata = {
 
 const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   {
+    q: "How old do I need to be?",
+    a: "Players must be 16 or older. Enter your date of birth when creating an account. If you already have an account, you may be asked to confirm your age before playing.",
+  },
+  {
+    q: "Who can join a friend invitation?",
+    a: "Only the host and the invited friend can enter. For a room created without a friend invitation, share the code with the person you want to debate.",
+  },
+  {
+    q: "How do I report or block an opponent?",
+    a: "Select Report or Block opponent in the room or on its outcome. Blocking ends an active debate together without a score or rating change. You can unblock someone in Friends.",
+  },
+  {
     q: "What is Imagine Debate?",
-    a: "Imagine Debate is a structured, real-time platform for one-versus-one debates. You create a motion, share a four-digit room code with an opponent, and argue for or against it across timed rounds. Every debate is appraised so you get clear, structured feedback instead of an endless comment thread.",
+    a: "Imagine Debate is a structured, real-time platform for one-versus-one debates. You create a motion, share a four-digit room code with an opponent, and argue for or against it across timed rounds. Normally completed debates receive AI feedback.",
   },
   {
     q: "How does a debate room work?",
@@ -28,7 +40,7 @@ const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   },
   {
     q: "How do ratings work?",
-    a: "Every player has a rating that starts at 400 and moves after each completed debate using an Elo-style calculation — beat a higher-rated opponent and you gain more points; lose to a lower-rated one and you lose more. Wins, losses, and draws are tracked on your dashboard. Forfeits (leaving mid-debate) count as a loss.",
+    a: "Every player has a rating that starts at 400 and moves after each ranked debate using an Elo-style calculation — beat a higher-rated opponent and you gain more points; lose to a lower-rated one and you lose more. Wins, losses, and draws are tracked on your dashboard. Forfeits (leaving a ranked debate) count as a loss. Unranked debates do not change ratings.",
   },
   {
     q: "What happens if my opponent leaves or disconnects?",

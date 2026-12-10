@@ -1,0 +1,36 @@
+{"start": "2026-12-10T19:57:39.278314+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "runner", "node", "--test", "backend/dist/debateFormat.test.js", "backend/dist/moderation.test.js"]}
+TAP version 13
+# Subtest: structured keeps FOR then AGAINST in all seven stages
+ok 1 - structured keeps FOR then AGAINST in all seven stages
+  ---
+  duration_ms: 2.990493
+  type: 'test'
+  ...
+# Subtest: open exchange gives each side four turns and alternates through exchanges
+ok 2 - open exchange gives each side four turns and alternates through exchanges
+  ---
+  duration_ms: 0.803239
+  type: 'test'
+  ...
+# Subtest: manual messages and timeout drafts use the same blocked-language filter
+ok 3 - manual messages and timeout drafts use the same blocked-language filter
+  ---
+  duration_ms: 6.377778
+  type: 'test'
+  ...
+# Subtest: timeout drafts submit clean text with the word cap or pass when empty
+ok 4 - timeout drafts submit clean text with the word cap or pass when empty
+  ---
+  duration_ms: 2.03393
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 296.998561
+{"end": "2026-12-10T19:57:42.754794+00:00", "exit_code": 0}

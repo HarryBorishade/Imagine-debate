@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BirthDateField, eligibleBirthDate } from "@/components/BirthDateField";
 import Link from "next/link";
 import { supabase } from "@/supabaseClient";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/components/PasswordStrength";
 
 export default function SignupPage() {
+  const [birthDate, setBirthDate] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +25,7 @@ export default function SignupPage() {
   const passwordStrength = evaluatePassword(password);
   const passwordsMatch = password === confirmPassword && password !== "";
   const isFormValid =
-    isValidUsername &&
+    eligibleBirthDate(birthDate) && isValidUsername &&
     isValidEmail &&
     passwordStrength.isAcceptable &&
     passwordsMatch;
@@ -33,6 +35,10 @@ export default function SignupPage() {
     setError("");
     setSuccess("");
 
+    if (!eligibleBirthDate(birthDate)) {
+      setError("You must be 16 or older to create an account.");
+      return;
+    }
     if (!isValidUsername) {
       setError("Username must be 3–20 characters.");
       return;
@@ -56,7 +62,7 @@ export default function SignupPage() {
       email,
       password,
       options: {
-        data: { username },
+        data: { username: username.trim(), debate_birth_date: birthDate },
       },
     });
 
@@ -68,6 +74,7 @@ export default function SignupPage() {
         "Account created. Check your email to verify your address, then sign in and start debating."
       );
       setTimeout(() => {
+        setBirthDate("");
         setUsername("");
         setEmail("");
         setPassword("");
@@ -109,6 +116,7 @@ export default function SignupPage() {
           )}
 
           <form onSubmit={handleSignup} className="space-y-5" noValidate>
+            <BirthDateField value={birthDate} onChange={setBirthDate} />
             <div>
               <label htmlFor="username" className="mb-2 block text-sm font-medium text-cream">
                 Username
@@ -210,15 +218,16 @@ export default function SignupPage() {
         </div>
 
         <p className="mt-6 text-center text-xs leading-5 text-muted-2">
-          By creating an account you agree to our{" "}
+          Please read our{" "}
+          <Link href="/community" className="underline-offset-4 hover:text-cream hover:underline">community rules</Link>,{" "}
           <Link href="/privacy" className="underline-offset-4 hover:text-cream hover:underline">
             privacy policy
           </Link>{" "}
           and{" "}
           <Link href="/cookies" className="underline-offset-4 hover:text-cream hover:underline">
-            cookie use
+            cookie information
           </Link>
-          .
+          . Optional analytics is controlled separately through cookie preferences.
         </p>
       </div>
     </div>

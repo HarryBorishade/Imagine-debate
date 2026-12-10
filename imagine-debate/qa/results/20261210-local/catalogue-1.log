@@ -1,0 +1,26 @@
+{"start": "2026-12-10T19:57:40.697839+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "runner", "node", "qa/run.mjs"]}
+{"id":"AGE-16","status":"FAIL","ms":215,"error":"Expected values to be strictly equal:\n+ actual - expected\n\n+ '1995-04-15'\n- undefined\n","at":["+ actual - expected","","+ '1995-04-15'"]}
+{"id":"A02-C/api","status":"PASS","ms":1123,"evidence":[{"handle":"qamxhzb8y7a","discoverable":true}]}
+{"id":"A03-C","status":"PASS","ms":41,"evidence":{"owner":1,"other":0,"guest":401}}
+{"id":"A05-U","status":"PASS","ms":474,"evidence":"assertions passed"}
+{"id":"B01-U/component","status":"PASS","ms":122,"evidence":"assertions passed"}
+{"id":"B03-C/moderation","status":"PASS","ms":48,"evidence":"assertions passed"}
+{"id":"Q01-C","status":"PASS","ms":138,"evidence":["user_id","handle"]}
+{"id":"K01-U","status":"PASS","ms":186,"evidence":"assertions passed"}
+{"id":"B05-C","status":"PASS","ms":441,"evidence":{"code":"4428","thirdPlayer":"denied","reopens":2,"afterDismiss":"denied"}}
+{"id":"Q04-C/current-variant","status":"PASS","ms":35,"evidence":{"delta":0}}
+{"id":"J01-C/legacy-row","status":"PASS","ms":9,"evidence":{"id":"1000","format":"classic_v1"}}
+{"id":"J02-C","status":"PASS","ms":78,"evidence":"assertions passed"}
+{"id":"smoke/classic","status":"PASS","ms":1147,"evidence":{"code":"8184","mode":"classic_v1","ranked":true,"reason":"ai_judged","turns":13,"before":[[{"rating":400,"wins":0,"losses":0,"draws":0}],[{"rating":400,"wins":0,"losses":0,"draws":0}]],"after":[[{"rating":416,"wins":1,"losses":0,"draws":0}],[{"rating":384,"wins":0,"losses":1,"draws":0}]]}}
+{"id":"smoke/exchange","status":"PASS","ms":690,"evidence":{"code":"7438","mode":"open_exchange_v1","ranked":false,"reason":"ai_judged","turns":8,"before":[[{"rating":416,"wins":1,"losses":0,"draws":0}],[{"rating":384,"wins":0,"losses":1,"draws":0}]],"after":[[{"rating":416,"wins":1,"losses":0,"draws":0}],[{"rating":384,"wins":0,"losses":1,"draws":0}]]}}
+{"id":"smoke/forfeit","status":"PASS","ms":412,"evidence":{"code":"9331","mode":"classic_v1","ranked":true,"reason":"forfeit_left","turns":0,"before":[[{"rating":416,"wins":1,"losses":0,"draws":0}],[{"rating":384,"wins":0,"losses":1,"draws":0}]],"after":[[{"rating":431,"wins":2,"losses":0,"draws":0}],[{"rating":369,"wins":0,"losses":2,"draws":0}]]}}
+{"id":"smoke/block","status":"PASS","ms":1807,"evidence":{"code":"6035","mode":"classic_v1","ranked":true,"reason":"safety_stop","turns":0,"before":[[{"rating":431,"wins":2,"losses":0,"draws":0}],[{"rating":369,"wins":0,"losses":2,"draws":0}]],"after":[[{"rating":431,"wins":2,"losses":0,"draws":0}],[{"rating":369,"wins":0,"losses":2,"draws":0}]]}}
+{"id":"C04-C","status":"PASS","ms":84,"evidence":"assertions passed"}
+{"id":"Q05-C/current-variant","status":"PASS","ms":29,"evidence":"6035"}
+{"id":"J03-C","status":"PASS","ms":169,"evidence":"assertions passed"}
+{"id":"K04-C","status":"PASS","ms":164,"evidence":{"id":1,"mail":false}}
+{"id":"S03-C/mail-sink","status":"PASS","ms":157,"evidence":{"id":2,"mail":true}}
+{"id":"H03-C","status":"PASS","ms":420,"evidence":"assertions passed"}
+{"id":"L04-C/api","status":"PASS","ms":899,"evidence":{"success":true}}
+{"id":"Q02-C","status":"PASS","ms":1306,"evidence":{"firstAllowed":30,"limited":31,"independentAccount":true}}
+{"end": "2026-12-10T19:57:54.885678+00:00", "exit_code": 0}

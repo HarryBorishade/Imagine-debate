@@ -155,10 +155,11 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-function formatTranscript(messages: DebateMessage[]): string {
+function formatTranscript(messages: DebateMessage[], format: string): string {
   return messages
     .map((message, index) => {
-      const stage = message.argument_part ?? "unspecified-stage";
+      const rawStage = message.argument_part ?? "unspecified-stage";
+      const stage = format === "open_exchange_v1" && (rawStage === "rebuttal" || rawStage === "counter_rebuttal") ? "open exchange" : rawStage;
       const username = message.sender_username ?? "Unknown participant";
 
       return [
@@ -476,6 +477,9 @@ serve(async (request: Request): Promise<Response> => {
       return jsonResponse({ error: "Invalid or expired session." }, 401);
     }
 
+    if (callerData.user.app_metadata?.debate_age_16 !== true) {
+      return jsonResponse({ error: "Confirm your age to request an appraisal." }, 403);
+    }
     callerId = callerData.user.id;
   }
 
@@ -487,6 +491,7 @@ serve(async (request: Request): Promise<Response> => {
   });
 
   let debateId: string | undefined;
+  let claimedAppraisal = false;
 
   try {
     const requestBody = await request.json();
@@ -521,7 +526,7 @@ serve(async (request: Request): Promise<Response> => {
     const { data: debate, error: debateError } = await supabase
       .from("debates")
       .select(
-        "id, topic, appraisal_status, appraisal_result, for_player_id, against_player_id, created_by, ranked",
+        "id, topic, appraisal_status, appraisal_result, for_player_id, against_player_id, created_by, ranked, format_version, status, ended_reason",
       )
       .eq("id", debateId)
       .maybeSingle();
@@ -547,6 +552,10 @@ serve(async (request: Request): Promise<Response> => {
         { error: "You are not a participant in this debate.", debateId },
         403,
       );
+    }
+
+    if (debate.status !== "completed" || (debate.ended_reason && debate.ended_reason !== "ai_judged")) {
+      return jsonResponse({ error: "This debate is unavailable for appraisal." }, 409);
     }
 
     if (typeof debate.topic !== "string" || !debate.topic.trim()) {
@@ -604,6 +613,7 @@ serve(async (request: Request): Promise<Response> => {
       );
     }
 
+    claimedAppraisal = true;
     const { data: messages, error: messagesError } = await supabase
       .from("messages")
       .select(
@@ -636,7 +646,7 @@ serve(async (request: Request): Promise<Response> => {
       );
     }
 
-    const transcript = formatTranscript(typedMessages);
+    const transcript = formatTranscript(typedMessages, debate.format_version);
 
     const firstPrompt = buildInitialPrompt(debate.topic, transcript);
 
@@ -747,7 +757,7 @@ serve(async (request: Request): Promise<Response> => {
 
     console.error("Judge debate error:", message);
 
-    if (debateId) {
+    if (debateId && claimedAppraisal) {
       await supabase
         .from("debates")
         .update({

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { OpponentSafety } from "@/components/OpponentSafety";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/supabaseClient";
 import { fetchMessageHistory, type Message } from "@/lib/messageHistory";
@@ -67,6 +68,7 @@ interface DebateAppraisal {
 
 interface DebateRow {
   topic: string | null;
+  format_version: string;
   appraisal_status: AppraisalStatus;
   appraisal_error: string | null;
   appraisal_result: DebateAppraisal | null;
@@ -136,7 +138,7 @@ export default function DebateOutcomeWaiting() {
   const isValidDebateId = /^\d{4}$/.test(debateId);
 
   const [debateName, setDebateName] = useState("");
-  const [mySide, setMySide] = useState<DebateSide | null>(null);
+  const [storedSide, setStoredSide] = useState<DebateSide | null>(null);
   const [secondsWaiting, setSecondsWaiting] = useState(0);
   const [appraisalStatus, setAppraisalStatus] =
     useState<AppraisalStatus>(null);
@@ -151,11 +153,13 @@ export default function DebateOutcomeWaiting() {
     forPlayerId: string | null;
     againstPlayerId: string | null;
   } | null>(null);
+  const [safetyStop, setSafetyStop] = useState(false);
   const [forfeit, setForfeit] = useState<{
     endedReason: string;
     winningSide: Verdict | null;
   } | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [format, setFormat] = useState("classic_v1");
 
   useEffect(() => {
     if (!isValidDebateId) {
@@ -183,7 +187,7 @@ export default function DebateOutcomeWaiting() {
     }
 
     if (isDebateSide(storedSide)) {
-      setMySide(storedSide);
+      setStoredSide(storedSide);
     }
   }, [debateId, isValidDebateId]);
 
@@ -212,11 +216,7 @@ export default function DebateOutcomeWaiting() {
     return null;
   }, [myUserId, participantIds]);
 
-  useEffect(() => {
-    if (derivedSide) {
-      setMySide(derivedSide);
-    }
-  }, [derivedSide]);
+  const mySide = derivedSide ?? storedSide;
 
   const loadDebateState = useCallback(async (): Promise<DebateRow | null> => {
     if (!isValidDebateId) return null;
@@ -224,7 +224,7 @@ export default function DebateOutcomeWaiting() {
     const { data, error } = await supabase
       .from("debates")
       .select(
-        "topic, appraisal_status, appraisal_error, appraisal_result, for_player_id, against_player_id, ended_reason, winning_side"
+        "topic, format_version, appraisal_status, appraisal_error, appraisal_result, for_player_id, against_player_id, ended_reason, winning_side"
       )
       .eq("id", debateId)
       .maybeSingle();
@@ -242,6 +242,7 @@ export default function DebateOutcomeWaiting() {
     }
 
     const debate = data as DebateRow;
+    setFormat(debate.format_version);
 
     if (debate.topic) {
       setDebateName(debate.topic);
@@ -252,6 +253,7 @@ export default function DebateOutcomeWaiting() {
       againstPlayerId: debate.against_player_id,
     });
 
+    setSafetyStop(debate.ended_reason === "safety_stop");
     setForfeit(
       debate.ended_reason?.startsWith("forfeit")
         ? { endedReason: debate.ended_reason, winningSide: debate.winning_side }
@@ -344,6 +346,7 @@ export default function DebateOutcomeWaiting() {
     void loadDebateState().then((debate) => {
       if (
         !debate ||
+        debate.ended_reason === "safety_stop" ||
         initialJudgementStarted.current ||
         debate.appraisal_status === "completed" ||
         // The backend already kicks off judging the moment a debate
@@ -388,14 +391,14 @@ export default function DebateOutcomeWaiting() {
   ]);
 
   useEffect(() => {
-    if (!isValidDebateId || judgement || forfeit) return;
+    if (!isValidDebateId || judgement || forfeit || safetyStop) return;
 
     const timer = window.setInterval(() => {
       setSecondsWaiting((previous) => previous + 1);
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isValidDebateId, judgement, forfeit]);
+  }, [isValidDebateId, judgement, forfeit, safetyStop]);
 
   const waitingTime = useMemo(() => {
     const minutes = Math.floor(secondsWaiting / 60);
@@ -426,6 +429,15 @@ export default function DebateOutcomeWaiting() {
 
   if (!isValidDebateId) return null;
 
+  if (safetyStop) {
+    return <main className="mx-auto max-w-lg space-y-5 px-5 py-12 text-cream">
+      <h1 className="font-serif text-3xl">Debate closed</h1>
+      <p className="text-muted">This debate ended without a score. Both ratings stay the same.</p>
+      <div className="flex flex-wrap gap-2"><OpponentSafety debateId={debateId} /></div>
+      <button className="text-accent underline" onClick={returnToDashboard}>Return to dashboard</button>
+    </main>;
+  }
+
   return (
     <div className="min-h-screen bg-ink text-cream">
       <header className="border-b border-line bg-surface/90 px-6 py-4">
@@ -455,6 +467,7 @@ export default function DebateOutcomeWaiting() {
             </p>
           </div>
 
+          {derivedSide && <div className="flex flex-wrap gap-2"><OpponentSafety debateId={debateId} /></div>}
           <button
             onClick={returnToDashboard}
             className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/8 hover:text-cream"
@@ -664,7 +677,7 @@ export default function DebateOutcomeWaiting() {
 
                       {msg.argumentPart && (
                         <span className="text-[10px] uppercase tracking-wide text-muted-2">
-                          {ARGUMENT_PART_LABELS[msg.argumentPart] ?? msg.argumentPart}
+                          {format === "open_exchange_v1" && (msg.argumentPart === "rebuttal" || msg.argumentPart === "counter_rebuttal") ? "Open exchange" : ARGUMENT_PART_LABELS[msg.argumentPart] ?? msg.argumentPart}
                         </span>
                       )}
                     </div>

@@ -1,0 +1,246 @@
+{"start": "2026-12-10T20:00:17.421729+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "exec", "-T", "db", "sh", "/qa/legacy-social.sh"]}
+CREATE SCHEMA
+GRANT
+CREATE TABLE
+CREATE FUNCTION
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+GRANT
+GRANT
+CREATE TABLE
+INSERT 0 3
+INSERT 0 3
+INSERT 0 1
+BEGIN
+ALTER TABLE
+DO
+CREATE POLICY
+REVOKE
+GRANT
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+REVOKE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+CREATE FUNCTION
+DO
+SET
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+DO
+ expect_failure
+----------------
+
+(1 row)
+
+ social_set_profile
+--------------------
+ saved
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+ social_set_profile
+--------------------
+ saved
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+DO
+ expect_failure
+----------------
+
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+ social_set_profile
+--------------------
+ saved
+(1 row)
+
+DO
+ expect_failure
+----------------
+
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+DO
+ social_request_friend
+-----------------------
+
+(1 row)
+
+ expect_failure
+----------------
+
+(1 row)
+
+ expect_failure
+----------------
+
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000003
+(1 row)
+
+ expect_failure
+----------------
+
+(1 row)
+
+ expect_failure
+----------------
+
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+ social_respond_friend
+-----------------------
+
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+ social_send_invite
+--------------------
+
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000003
+(1 row)
+
+ expect_failure
+----------------
+
+(1 row)
+
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+DO
+ social_open_invite
+--------------------
+ 1234
+(1 row)
+
+ social_open_invite
+--------------------
+ 1234
+(1 row)
+
+ social_block
+--------------
+
+(1 row)
+
+ expect_failure
+----------------
+
+(1 row)
+
+DO
+              set_config
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+DO
+ expect_failure
+----------------
+
+(1 row)
+
+DO
+ expect_failure
+----------------
+
+(1 row)
+
+RESET
+ expect_failure
+----------------
+
+(1 row)
+
+ expect_failure
+----------------
+
+(1 row)
+
+INSERT 0 1
+UPDATE 1
+Original November social fixture passed in qa_social_1796932818. December release uses the separate current-schema suite.
+{"end": "2026-12-10T20:00:19.316807+00:00", "exit_code": 0}

@@ -11,6 +11,7 @@ interface DebateFormData {
   topic: string;
   description: string;
   ranked: boolean;
+  format: "classic_v1" | "open_exchange_v1";
   timePerTurn: number;
 }
 
@@ -69,18 +70,6 @@ const TOPIC_PRESETS: Record<string, { topic: string; description: string }> = {
   },
 };
 
-async function generateUniqueCode(): Promise<string | null> {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const code = Math.floor(1000 + Math.random() * 9000).toString();
-    const { data, error } = await supabase.rpc("check_debate_code", {
-      p_code: code,
-    });
-    if (error) throw error;
-    if (!data?.[0]) return code;
-  }
-  return null;
-}
-
 function CreateDebateContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -94,6 +83,7 @@ function CreateDebateContent() {
       topic: preset?.topic ?? "",
       description: preset?.description ?? "",
       ranked: true,
+      format: "classic_v1",
       timePerTurn: 120,
     };
   });
@@ -116,38 +106,19 @@ function CreateDebateContent() {
         return;
       }
 
-      const code = await generateUniqueCode();
-      if (!code) {
-        setError("Could not generate a unique code. Please try again.");
-        setLoading(false);
-        return;
-      }
-
-      const { error: insertError } = await supabase.from("debates").insert({
-        id: code,
-        topic: formData.topic.trim(),
-        description: formData.description.trim() || null,
-        ranked: formData.ranked,
-        time_per_turn: formData.timePerTurn,
-        created_by: session.user.id,
-        status: "waiting",
+      const { data: code, error: createError } = await supabase.rpc("create_debate_room", {
+        p_topic: formData.topic.trim(),
+        p_description: formData.description.trim() || null,
+        p_ranked: formData.ranked,
+        p_format: formData.format,
+        p_seconds: formData.timePerTurn,
+        p_invitee: searchParams.get("invite"),
       });
-
-      if (insertError) {
-        setError(
-          insertError.code === "23505"
-            ? "Code collision — please try again."
-            : insertError.message
-        );
-        setLoading(false);
-        return;
-      }
-
+      if (createError) throw new Error(createError.message);
       trackEvent("debate_created", { ranked: formData.ranked });
-
       router.push(`/debate/${code}/lobby`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create debate.");
+      setError(err instanceof Error ? err.message : "Could not create the debate.");
       setLoading(false);
     }
   };
@@ -178,17 +149,18 @@ function CreateDebateContent() {
           <p className="text-muted text-sm leading-relaxed">
             {isPreset
               ? "We've pre-filled the topic from your selection. Adjust anything you like, then create your room."
-              : "Set the topic, format, and turn timer. You'll get a 4-digit code to share with your opponent."}
+              : "Choose a topic, a debate format and a time limit for each turn."}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
 
           {error && (
-            <div className="rounded-lg px-4 py-3 border border-against/25 bg-against/10 text-rose-300 text-sm">
+            <div role="alert" className="rounded-lg px-4 py-3 border border-against/25 bg-against/10 text-rose-300 text-sm">
               {error}
             </div>
           )}
+          {searchParams.get("invite") && <p className="rounded-lg border border-line p-3 text-sm text-muted">Only you and your invited friend can enter this room. Your friend can join from Friends.</p>}
 
           {/* Topic */}
           <div className="space-y-1.5">
@@ -197,6 +169,7 @@ function CreateDebateContent() {
             </label>
             <input
               type="text"
+              maxLength={200}
               value={formData.topic}
               onChange={(e) =>
                 setFormData((p) => ({ ...p, topic: e.target.value }))
@@ -217,6 +190,7 @@ function CreateDebateContent() {
               <span className="text-muted-2 font-normal">optional</span>
             </label>
             <textarea
+              maxLength={2000}
               value={formData.description}
               onChange={(e) =>
                 setFormData((p) => ({ ...p, description: e.target.value }))
@@ -226,6 +200,23 @@ function CreateDebateContent() {
               className="w-full rounded-lg border border-line bg-black/20 text-cream px-4 py-3 text-sm placeholder:text-muted-2/50 focus:outline-none focus:border-accent transition-colors resize-none"
             />
           </div>
+
+          <fieldset className="space-y-2">
+            <legend className="block text-sm font-medium text-[#c7c0b3]">Debate mode</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {([
+                { id: "classic_v1", name: "Structured", description: "Seven guided stages per person, from opening to closing. Choose ranked or unranked." },
+                { id: "open_exchange_v1", name: "Open exchange", description: "Four turns each: open, exchange ideas and questions, then close. Unranked." },
+              ] as const).map((option) => (
+                <button key={option.id} type="button" aria-pressed={formData.format === option.id}
+                  onClick={() => setFormData((p) => ({ ...p, format: option.id, ranked: option.id === "open_exchange_v1" ? false : p.ranked }))}
+                  className={`text-left rounded-lg px-4 py-4 border transition-colors ${formData.format === option.id ? "bg-accent/10 border-accent/50 text-cream" : "bg-surface border-line text-muted hover:border-line-strong"}`}>
+                  <span className="block text-sm font-medium mb-0.5">{option.name}</span>
+                  <span className="block text-xs opacity-70 leading-relaxed">{option.description}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
           {/* Ranked */}
           <div className="space-y-2">
@@ -239,6 +230,8 @@ function CreateDebateContent() {
                   <button
                     key={String(option.id)}
                     type="button"
+                    disabled={formData.format === "open_exchange_v1" && option.id}
+                    aria-pressed={selected}
                     onClick={() =>
                       setFormData((p) => ({
                         ...p,
@@ -260,6 +253,8 @@ function CreateDebateContent() {
               })}
             </div>
           </div>
+
+          {formData.format === "open_exchange_v1" && <p className="text-xs text-muted-2">Open exchange is unranked while we learn how the format works.</p>}
 
           {/* Time per turn */}
           <div className="space-y-2">
@@ -315,7 +310,7 @@ function CreateDebateContent() {
           </div>
         </form>
 
-        {/* Info box */}
+        {!searchParams.get("invite") && (
         <div className="mt-8 rounded-xl px-5 py-4 border border-line bg-surface">
           <p className="text-xs text-muted-2 leading-relaxed">
             Once created, you&apos;ll land in a lobby with your{" "}
@@ -323,7 +318,7 @@ function CreateDebateContent() {
             it with your opponent — they enter it on the join screen to enter the
             same room. The debate starts when both players are ready.
           </p>
-        </div>
+        </div>)}
       </div>
     </div>
   );

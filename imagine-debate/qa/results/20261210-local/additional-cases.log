@@ -1,0 +1,11 @@
+{"start": "2026-12-10T20:02:32.633212+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "runner", "node", "qa/extra.mjs"]}
+{"id":"H03-C/incomplete","status":"PASS","ms":678,"evidence":"assertions passed"}
+{"id":"H04-C","status":"PASS","ms":837,"evidence":{"code":"7284","statuses":[409,200],"modelCalls":1}}
+{"id":"H05-C/provider-outage","status":"PASS","ms":547,"evidence":"9148"}
+{"id":"P02-U/component","status":"PASS","ms":546,"evidence":"assertions passed"}
+{"id":"I03-C","status":"PASS","ms":344,"evidence":{"single":"2747","next":["9942","8248"],"winDelta":3}}
+{"id":"R04-U/component","status":"PASS","ms":326,"evidence":"10 stored mode/timer combinations"}
+{"id":"B04-C","status":"PASS","ms":292,"evidence":{"preview":["id","status"],"separateAllowances":[{"action":"lookup","uses":2},{"action":"socket_join","uses":1}]}}
+{"id":"C02-C","status":"PASS","ms":256,"evidence":{"code":"1698","outcome":["denied","joined"]}}
+{"id":"K03-C/hidden-block-label","status":"FAIL","ms":65,"error":"Blocked list displays the opted-out synthetic handle","at":["    at file:///app/qa/extra.mjs:36:324","    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)","    at async caseRun (file:///app/qa/helpers.mjs:74:83)"]}
+{"end": "2026-12-10T20:02:44.234885+00:00", "exit_code": 0}

@@ -1,0 +1,7 @@
+{"start": "2026-12-10T20:02:34.041449+00:00", "command": ["docker", "compose", "-f", "qa/compose.yml", "run", "--rm", "--no-deps", "runner", "node", "qa/judge-unit.mjs"]}
+{"id":"H01-U","status":"PASS","ms":1,"evidence":{"valid":3,"invalid":6}}
+{"id":"H02-U/branch","status":"PASS","ms":0,"evidence":"Four boundary combinations"}
+{"id":"F01-U","status":"FAIL","ms":3,"error":"A distinct noncanonical text identifier collapsed onto 1234\n\n1234 !== null\n","at":["","1234 !== null",""]}
+{"id":"N01-U","status":"PASS","ms":2,"evidence":{"messages":4,"omitted":0}}
+{"id":"R01-U","status":"FAIL","ms":8,"error":"101-word timed draft was accepted and truncated","at":["    at file:///app/qa/judge-unit.mjs:28:231","    at caseRun (file:///app/qa/helpers.mjs:74:89)","    at file:///app/qa/judge-unit.mjs:28:7"]}
+{"end": "2026-12-10T20:02:37.105197+00:00", "exit_code": 0}

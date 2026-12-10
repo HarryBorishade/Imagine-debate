@@ -6,7 +6,7 @@ import { io, Socket } from "socket.io-client";
 import { supabase } from "@/supabaseClient";
 import { getSocketUrl } from "@/lib/socketUrl";
 import { fetchMessageHistory, type Message } from "@/lib/messageHistory";
-import { readFunctionError } from "@/lib/functionInvoke";
+import { OpponentSafety } from "@/components/OpponentSafety";
 import { trackEvent } from "@/lib/analytics";
 
 interface DebateStage {
@@ -132,12 +132,6 @@ export default function DebateRoom() {
   const [, setTurnIndex] = useState<number | null>(null);
   const [totalStages, setTotalStages] = useState<number | null>(null);
   const [debateCompleted, setDebateCompleted] = useState(false);
-
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportReason, setReportReason] = useState("");
-  const [reportSubmitting, setReportSubmitting] = useState(false);
-  const [reportError, setReportError] = useState("");
-  const [reportSubmitted, setReportSubmitted] = useState(false);
 
   const addSystemMessage = useCallback((content: string) => {
     setMessages((prev) => [...prev, { system: true, content }]);
@@ -305,7 +299,10 @@ export default function DebateRoom() {
           // showing a half-empty room.
           void fetchMessageHistory(debateId).then((history) => {
             if (history.length > 0) {
-              setMessages(history);
+              setMessages(history.map((message) => ({
+                ...message,
+                argumentPartLabel: message.stageIndex === undefined ? undefined : payload.stages?.[message.stageIndex]?.label,
+              })));
             }
             addSystemMessage("Reconnected to the debate.");
           });
@@ -387,6 +384,18 @@ export default function DebateRoom() {
         }
       );
 
+      socket.on("draft_blocked", ({ userId }: { userId: string }) => {
+        addSystemMessage(userId === session.user.id
+          ? "Your timed-out draft was not sent because it contained language the filter blocked."
+          : "A timed-out draft was not sent because it contained language the filter blocked.");
+      });
+
+      socket.on("turn_save_error", ({ userId }: { userId: string }) => {
+        addSystemMessage(userId === session.user.id
+          ? "Your draft could not be saved. You have more time to retry or pass."
+          : "The other player's draft could not be saved; their turn has been extended.");
+      });
+
       socket.on("turn_error", ({ message }: { message: string }) => {
         setTurnError(message || "It is not your turn yet.");
         setTimeout(() => setTurnError(""), 2500);
@@ -421,6 +430,9 @@ export default function DebateRoom() {
         setGracePeriod(null);
         addSystemMessage("Opponent reconnected. Debate continues.");
       });
+
+      socket.on("room_closed", () => router.replace("/debate/" + debateId + "/outcome"));
+      socket.on("debate_already_completed", () => router.replace("/debate/" + debateId + "/outcome"));
 
       socket.on("debate_ended", (data: DebateResult) => {
         setGracePeriod(null);
@@ -571,50 +583,6 @@ export default function DebateRoom() {
     router.push("/dashboard");
   };
 
-  const handleSubmitReport = async () => {
-    const trimmed = reportReason.trim();
-
-    if (trimmed.length < 10) {
-      setReportError("Please describe the issue in at least 10 characters.");
-      return;
-    }
-
-    setReportSubmitting(true);
-    setReportError("");
-
-    try {
-      const { data, error } = await supabase.functions.invoke("submit-report", {
-        body: { debateId, reason: trimmed },
-      });
-
-      if (error) {
-        setReportError(await readFunctionError(error));
-        return;
-      }
-
-      if (!data?.success) {
-        setReportError(data?.error || "Could not submit the report.");
-        return;
-      }
-
-      trackEvent("report_submitted");
-      setReportSubmitted(true);
-      setReportReason("");
-    } catch (err) {
-      setReportError(
-        err instanceof Error ? err.message : "Could not submit the report."
-      );
-    } finally {
-      setReportSubmitting(false);
-    }
-  };
-
-  const closeReportDialog = () => {
-    setReportOpen(false);
-    setReportError("");
-    setReportSubmitted(false);
-  };
-
   if (!/^\d{4}$/.test(debateId)) return null;
 
   if (pageState === "loading") {
@@ -727,6 +695,7 @@ export default function DebateRoom() {
             </>
           )}
 
+          <div className="mb-4 flex flex-wrap justify-center gap-2"><OpponentSafety debateId={debateId} /></div>
           <button
             onClick={returnToDashboard}
             className="w-full rounded-lg px-6 py-3 bg-accent hover:bg-accent-strong text-[#0d1117] font-semibold transition-colors"
@@ -774,13 +743,8 @@ export default function DebateRoom() {
             </p>
           </div>
 
-          <div className="flex flex-none items-center gap-2">
-            <button
-              onClick={() => setReportOpen(true)}
-              className="flex-none rounded-lg px-3 py-2 text-xs font-medium text-muted hover:text-cream bg-black/20 hover:bg-white/8 border border-line transition-colors sm:text-sm"
-            >
-              Report
-            </button>
+          <div className="flex max-w-[55%] flex-wrap justify-end gap-2">
+            <OpponentSafety debateId={debateId} onBlocked={() => router.replace("/debate/" + debateId + "/outcome")} />
 
             <button
               onClick={handleLeave}
@@ -792,69 +756,6 @@ export default function DebateRoom() {
         </div>
       </header>
 
-      {reportOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6">
-          <div className="w-full max-w-sm card-panel border-t-2 border-t-accent p-6">
-            {reportSubmitted ? (
-              <>
-                <p className="eyebrow mb-3">Report sent</p>
-                <h2 className="font-serif text-xl text-[#fffaf0] mb-3">
-                  Thanks — we&apos;ll take a look
-                </h2>
-                <p className="text-muted text-sm leading-relaxed mb-6">
-                  Your report has been recorded and sent to the site owner.
-                </p>
-                <button
-                  onClick={closeReportDialog}
-                  className="w-full rounded-lg px-5 py-3 bg-accent hover:bg-accent-strong text-[#0d1117] text-sm font-semibold transition-colors"
-                >
-                  Close
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="eyebrow mb-3">Report this debate</p>
-                <h2 className="font-serif text-xl text-[#fffaf0] mb-3">
-                  What went wrong?
-                </h2>
-                <p className="text-muted text-sm leading-relaxed mb-4">
-                  Describe the issue — abusive language, harassment, cheating,
-                  anything else. This goes straight to the site owner.
-                </p>
-
-                <textarea
-                  value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  placeholder="What happened?"
-                  rows={4}
-                  className="w-full resize-none rounded-xl border border-line bg-black/20 text-cream px-4 py-3 text-sm leading-relaxed placeholder:text-muted-2/60 focus:outline-none focus:border-accent transition-colors mb-3"
-                />
-
-                {reportError && (
-                  <p className="text-rose-400 text-sm mb-3">{reportError}</p>
-                )}
-
-                <div className="flex gap-2">
-                  <button
-                    onClick={closeReportDialog}
-                    disabled={reportSubmitting}
-                    className="flex-1 rounded-lg px-5 py-3 bg-black/20 hover:bg-white/8 border border-line text-muted hover:text-cream text-sm font-medium transition-colors disabled:opacity-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSubmitReport}
-                    disabled={reportSubmitting || reportReason.trim().length < 10}
-                    className="flex-1 rounded-lg px-5 py-3 bg-accent hover:bg-accent-strong disabled:bg-white/10 disabled:text-white/30 disabled:cursor-not-allowed text-[#0d1117] text-sm font-semibold transition-colors"
-                  >
-                    {reportSubmitting ? "Sending…" : "Submit report"}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
 
       <div className="flex-none bg-surface/80 border-b border-line px-4 py-2.5 sm:px-6 sm:py-3">
         <div className="max-w-3xl mx-auto">
