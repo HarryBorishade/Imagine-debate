@@ -61,11 +61,20 @@ export default function SignupPage() {
 
     setLoading(true);
 
+    const { data: signupToken, error: ageError } = await supabase.rpc("prepare_debate_signup", {
+      p_birth_date: birthDate,
+    });
+    if (ageError || !signupToken) {
+      setLoading(false);
+      setError("Could not confirm your age. Check your date of birth and try again.");
+      return;
+    }
+
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { username: username.trim(), debate_birth_date: birthDate },
+        data: { username: username.trim(), debate_signup_token: signupToken },
       },
     });
 

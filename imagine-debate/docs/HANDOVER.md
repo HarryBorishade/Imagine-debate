@@ -48,8 +48,8 @@ See the [launch checklist](operations/launch-checklist.md) for the age and AI pr
 
 Before a buyer runs a pilot or opens the app publicly:
 
-1. Fix and retest birth date exposure in the initial signup response. Verify that the merged blocked-list privacy and cached rating recovery fixes also work in staging.
-2. Review the remaining QA findings, including transcript ID handling and the word-limit difference between manual messages and timed-out drafts. Decide whether history will require a valid verdict and what players should see after interruption or permanent judging failure.
+1. Retest signup in staging with the new age check. The database checks the declared birth date and issues a single-use token valid for five minutes. Signup sends that token to Auth. Verify the date stays out of the signup response, blocked handles stay private and cached verdicts recover ratings.
+2. Verify that noncanonical debate IDs are rejected and that drafts over 100 words are skipped at timeout with an explanation to the players. Decide whether history will require a valid verdict and what players should see after interruption or permanent judging failure.
 3. Reconcile the branches against a reviewable schema backup. Restore in staging, verify database grants and Auth settings, and run two-account scenarios with both modes, reporting, blocking, account deletion and ranking. A single worker is the tested baseline. On restart, committed messages survived in QA while the active room could not resume.
 4. Confirm the support mailbox, moderation ownership, effective privacy notice, retention and deletion processes. Assess access for 16- and 17-year-olds before making the product publicly available to them. See the [privacy and safety checklist](operations/release-privacy-safety.md).
 

@@ -23,7 +23,9 @@ export interface Message {
 // it's safe to call with the public client.
 export async function fetchMessageHistory(debateId: string): Promise<Message[]> {
   const numericDebateId = Number(debateId);
-  if (!Number.isSafeInteger(numericDebateId)) return [];
+  if (!Number.isSafeInteger(numericDebateId) || numericDebateId <= 0 || String(numericDebateId) !== debateId) {
+    return [];
+  }
 
   const { data, error } = await supabase
     .from("messages")

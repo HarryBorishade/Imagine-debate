@@ -16,7 +16,8 @@ export function good(r){assert.ok(r.status>=200&&r.status<300,'HTTP '+r.status+'
 export function denied(r){assert.ok(r.status>=400,'unexpected HTTP '+r.status);return r;}
 export async function user(n,dob='1995-04-15'){
  const name=prefix+n,email=name+'@example.test',password='LocalQa_31415!';
- const payload={email,password,data:{username:name,debate_birth_date:dob}};
+ const signupToken=good(await rpc('prepare_debate_signup',anon,{p_birth_date:dob}));
+ const payload={email,password,data:{username:name,debate_signup_token:signupToken}};
  const created=good(await request('/auth/v1/signup',anon,payload));
  const session=created.access_token?created:good(await request('/auth/v1/token?grant_type=password',anon,{email,password}));
  return {id:session.user.id,t:session.access_token,name,email,password,session};

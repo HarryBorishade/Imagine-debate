@@ -544,7 +544,8 @@ serve(async (request: Request): Promise<Response> => {
 
     if (
       !Number.isSafeInteger(messageDebateId) ||
-      messageDebateId <= 0
+      messageDebateId <= 0 ||
+      String(messageDebateId) !== debateId
     ) {
       return jsonResponse(
         {

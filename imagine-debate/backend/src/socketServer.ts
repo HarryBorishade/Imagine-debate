@@ -222,7 +222,8 @@ function getMessageDebateId(debateId: string): number | null {
 
   if (
     !Number.isSafeInteger(numericDebateId) ||
-    numericDebateId <= 0
+    numericDebateId <= 0 ||
+    String(numericDebateId) !== debateId
   ) {
     return null;
   }
@@ -621,15 +622,14 @@ function tickTurnTimer(debateId: string) {
         turnIndex: room.turnIndex,
       });
 
-      // If the player had typed something, send it for them instead of
-      // discarding it — only a truly empty box costs them the turn outright.
+      // Only auto-submit a draft that meets the same limits as a manual message.
       const draft = prepareTimeoutDraft(
         timedOutUserId ? room.drafts[timedOutUserId] ?? "" : "",
         MAX_MESSAGE_WORDS
       );
 
-      if (timedOutUserId && draft.kind === "blocked") {
-        io.to(roomKey(debateId)).emit("draft_blocked", { userId: timedOutUserId });
+      if (timedOutUserId && (draft.kind === "blocked" || draft.kind === "too_long")) {
+        io.to(roomKey(debateId)).emit("draft_blocked", { userId: timedOutUserId, reason: draft.kind });
       }
       if (timedOutUserId && draft.kind === "ready") {
         room.turnInFlight = true;
@@ -942,7 +942,7 @@ io.on("connection", (socket: Socket) => {
     async ({ debateId: rawDebateId }: { debateId: string }) => {
       const debateId = normaliseDebateId(rawDebateId);
 
-      if (!debateId) {
+      if (!debateId || getMessageDebateId(debateId) === null) {
         socket.emit("join_error", {
           message: "A valid debate ID is required.",
         });

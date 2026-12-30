@@ -15,12 +15,11 @@ export function containsBlockedLanguage(content: string): boolean {
 }
 
 export function prepareTimeoutDraft(content: string, maxWords: number):
-  | { kind: "empty" | "blocked" }
+  | { kind: "empty" | "blocked" | "too_long" }
   | { kind: "ready"; content: string } {
-  const words = content.trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return { kind: "empty" };
-  // Check the complete draft as well as the submitted text, rather than
-  // allowing text beyond the word limit to bypass the normal safety check.
+  const trimmed = content.trim();
+  if (!trimmed) return { kind: "empty" };
   if (containsBlockedLanguage(content)) return { kind: "blocked" };
-  return { kind: "ready", content: words.slice(0, maxWords).join(" ") };
+  if (trimmed.split(/\s+/).length > maxWords) return { kind: "too_long" };
+  return { kind: "ready", content: trimmed };
 }

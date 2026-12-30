@@ -92,6 +92,9 @@ test('Edge Functions enforce identity, recover cached results, and retain report
     await t.test('judge rejects unauthenticated, invalid and unrelated callers; cached retries repair a failed result', async () => {
       await withFunction('judge-debate', {}, async () => {
         for (const [token, status] of [[null, 401], ['invalid', 401], ['valid-outsider', 403]]) assert.equal((await request(token, { debateId: '1234' })).status, status);
+        for (const debateId of ['01234', '1234.0', '1e3']) {
+          assert.equal((await request('valid-player', { debateId })).status, 400);
+        }
         assert.equal(ratingCalls.length, 0);
         const first = await request('valid-player', { debateId: '1234', ranked: false, for_player_id: '00000000-0000-0000-0000-000000000003' });
         assert.equal(first.status, 200); assert.equal(first.body.cached, true); assert.equal(first.body.ratingApplied, false);

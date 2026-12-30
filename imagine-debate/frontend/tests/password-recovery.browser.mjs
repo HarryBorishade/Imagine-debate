@@ -21,7 +21,9 @@ async function main() {
  const email=`recovery-test-${Date.now()}@example.test`;
  const oldPassword=`Aa1!${randomBytes(18).toString('base64url')}`;
  const newPassword=`Bb2!${randomBytes(18).toString('base64url')}`;
- const { data, error } = await admin.auth.admin.createUser({ email, password: oldPassword, email_confirm: true, user_metadata: { username: 'RecoveryTester', debate_birth_date: '1990-01-01' } });
+ const { data: signupToken, error: ageError } = await userClient().rpc('prepare_debate_signup', { p_birth_date: '1990-01-01' });
+ assert.ok(!ageError && signupToken, 'Could not confirm age for the disposable recovery account');
+ const { data, error } = await admin.auth.admin.createUser({ email, password: oldPassword, email_confirm: true, user_metadata: { username: 'RecoveryTester', debate_signup_token: signupToken } });
  assert.ok(!error, 'Could not create the disposable local recovery account'); userId=data.user.id;
  const profile=await mkdtemp(path.join(os.tmpdir(),'imagine-recovery-browser-'));
  browser=spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{windowsHide:true,stdio:'ignore'});

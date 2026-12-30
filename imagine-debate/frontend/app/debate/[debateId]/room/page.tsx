@@ -399,7 +399,13 @@ export default function DebateRoom() {
         }
       );
 
-      socket.on("draft_blocked", ({ userId }: { userId: string }) => {
+      socket.on("draft_blocked", ({ userId, reason }: { userId: string; reason?: string }) => {
+        if (reason === "too_long") {
+          addSystemMessage(userId === session.user.id
+            ? `Your timed-out draft exceeded the ${MAX_MESSAGE_WORDS}-word limit and was not sent.`
+            : `A timed-out draft exceeded the ${MAX_MESSAGE_WORDS}-word limit and was not sent.`);
+          return;
+        }
         addSystemMessage(userId === session.user.id
           ? "Your timed-out draft was not sent because it contained language the filter blocked."
           : "A timed-out draft was not sent because it contained language the filter blocked.");

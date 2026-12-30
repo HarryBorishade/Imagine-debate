@@ -103,6 +103,9 @@ test("room membership and concurrent submissions are enforced by the socket serv
     }
     const [a, initialB, outsider] = clients;
     let b = initialB;
+    const invalidId = event(outsider, "join_error");
+    outsider.emit("join_debate", { debateId: "01234" });
+    assert.match((await invalidId).message, /valid debate ID/);
     const rejected = event(outsider, "join_error");
     outsider.emit("join_debate", { debateId: "9876" });
     assert.match((await rejected).message, /cannot be resumed/);
@@ -206,6 +209,12 @@ test("room membership and concurrent submissions are enforced by the socket serv
     a.emit("send_message", { debateId: "1111", content: "A draft that needs saving." });
     await retryTurn;
     assert.equal(messages.length, 9, "retry did not save the preserved turn");
+    const rejectedDraft = event(b, "draft_blocked");
+    const advanced = event(a, "turn_started", (x) => x.debateId === "1111" && x.turnIndex === 2);
+    b.emit("draft_update", { debateId: "1111", content: Array(101).fill("word").join(" ") });
+    assert.deepEqual(await rejectedDraft, { userId: "player-b", reason: "too_long" });
+    await advanced;
+    assert.equal(messages.length, 9, "an over-limit draft was saved at timeout");
   } finally {
     for (const client of clients) client.disconnect();
     child.kill();

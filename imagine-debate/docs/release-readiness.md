@@ -16,6 +16,7 @@ The December integration retained the November migration checksums and kept the 
 | 20261121151618 | Check cleanup scheduler execution roles | Pending; verification only, no schedule/grant changes |
 | 20261121152000 | Private friends, blocks and invitations | Pending; includes hidden-handle block-list behavior |
 | 20261210193929 | Participant safeguards and server-controlled room creation | Pending; depends on the reconciled November migrations |
+| 20261230193000 | Private signup age check | Pending. The signup page needs this migration for the one-use age token. |
 
 The three superseded mode, cleanup and room-insert drafts were removed from the migration directory. The earlier social draft was moved after the reported applied versions. Preserve the reported applied files: make subsequent changes in new migrations. The layout test checks their hashes after normalizing line endings and detects duplicate versions and superseded drafts.
 
