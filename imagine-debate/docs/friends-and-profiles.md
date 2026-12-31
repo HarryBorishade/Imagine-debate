@@ -1,6 +1,6 @@
 ﻿# Friends, invitations and private profiles
 
-Status: pending local release candidate. The supplied handover reports that owner-only profile reads are already applied, while friends, blocks and invitations remain pending; this session has not independently rechecked production. See [release readiness](release-readiness.md). The application is not yet ready to offer social features to minors. The local test uses synthetic users; it does not prove the live database or deployed policies match.
+**Historical design notes.** The linked project now has the social and participant privacy migrations. See the [current friends and profiles guide](product/friends-and-profiles.md) for eligibility, invitations and blocking. The [release record](release-readiness.md) covers the hosted checks and remaining work.
 
 ## User experience
 

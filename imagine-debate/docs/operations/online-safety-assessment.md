@@ -1,6 +1,6 @@
 # UK online safety assessment for Imagine Debate
 
-**Draft for operator review · 10 December 2026.** This covers the proposed interactive UK service on the December development branch. The app is currently offline according to the owner. The draft describes the risks of reopening with the current features. The operator must confirm the legal entity, the actual launch configuration and evidence, then approve and retain the final record.
+**Draft for operator review · 10 December 2026.** This covers the proposed interactive UK service on the December development branch. The 31 December review found that Vercel required sign-in for the signup route and that Cloudflare hosted the judge. The draft describes the risks of reopening with the current features. The operator must confirm the legal entity, the actual launch configuration and evidence, then approve and retain the final record.
 
 ## Scope and evidence
 
@@ -65,7 +65,7 @@ These are provisional concerns for the 16+ design. Give separate consideration t
 | Body stigma | Comments targeting a person's appearance can appear in turns, especially if a user reveals personal details. Assess as potential non-designated content and follow Ofcom's notification guidance if relevant content is identified. | Possible / serious |
 | Other harm and cumulative exposure | Repeated ill treatment, pressure to disclose personal information or a harmful AI response can compound one another. Verify privacy settings, report routes and output safeguards before youth access. | Possible / serious |
 
-Gemini's current Developer API terms prevent using it as part of an app aimed at or likely to be accessed by under-18s. The adult-only and 16+ options are tracked in the [launch backlog](launch-checklist.md). [Gemini API terms](https://aistudio.google.com/docs/terms#age-requirements)
+The 31 December deployment uses Cloudflare Workers AI for judging. Review its current terms, data handling and model safeguards for the intended age group. Test whether prompts can cause unsafe feedback or reveal personal details. Record the operator’s decision on age assurance and access in the [launch checklist](launch-checklist.md). [Cloudflare data handling](https://developers.cloudflare.com/workers-ai/platform/data-usage/)
 
 ## Measures, owners and review
 

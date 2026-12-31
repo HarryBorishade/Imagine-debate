@@ -2,6 +2,8 @@
 
 The [10 December report](results/20261210-local/REPORT.md) links the complete case ledger, observed defects and original test logs. This harness uses fabricated accounts in a private Compose network. It runs GoTrue and PostgREST against reconstructed PostgreSQL fixtures. The Node gateway simulates Ollama and Resend and invokes the private judging path only for the synthetic service role.
 
+The [31 December release record](../docs/release-readiness.md#judging-changes-and-verification) covers the separate live Cloudflare sample and simulated retry checks. The Docker harness exercises the local worker path. For a hosted release, also verify both browsers can join the game server and see the same verdict with the local worker stopped.
+
 ## Retest on a fresh stack
 
 Run from `imagine-debate`. Use a distinct Compose project name for a fresh database and to preserve the 10 December containers. All commands below target the new project.

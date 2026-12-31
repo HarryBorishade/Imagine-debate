@@ -11,3 +11,7 @@ Run `backend/tests/run-hardening-postgres.ps1` in a new network-isolated Docker 
 The November fixture tests the original browser INSERT allowlist. The current application creates rooms through `create_debate_room`. The linked project rejects direct browser writes to debates, messages and reports. The Socket.IO and reporting services retain their required privileges.
 
 The later participant-safety migration revokes the temporary column-level INSERT grants and requires the room-creation RPC. Test both direct-access denial and authorised room creation after applying the complete release set.
+
+## Judging permissions
+
+The December judging migrations add a scheduler and a restricted verification view. The linked project denied anonymous and authenticated reads of `public.judge_scheduler_key`. The managed `pg_net` tables retained their default grants despite the initial revokes. The follow-up migration keeps the long-lived signing secret in Vault and sends a short-lived signature bound to a single debate. Verify the view grants, job destination and signature validation after a restore. See [hosted judging](operations/deployment.md#hosted-judging).

@@ -1,6 +1,8 @@
 # Imagine Debate
 
-Imagine Debate is a web app for timed debates between two people. A private worker uses OpenAI’s gpt-oss-20b through Ollama to score arguments. Start with the [buyer and maintainer handover](docs/HANDOVER.md) for the product, release state and transfer checklist. Use the [documentation index](docs/README.md) to find the feature and operating notes.
+Imagine Debate is a web app for timed debates between two people. Supabase sends completed debates to Cloudflare Workers AI for scoring with OpenAI’s GPT-OSS 20B. Online judging runs while the developer’s PC is off. Start with the [buyer and maintainer handover](docs/HANDOVER.md) for the product, release state and transfer checklist. Use the [documentation index](docs/README.md) to find the feature and operating notes.
+
+**Launch status on 31 December 2026** — Supabase and Cloudflare are connected. Render returned a healthy response and Vercel required sign-in for the public signup URL. Check the [launch checklist](docs/operations/launch-checklist.md) before inviting players. The [release record](docs/release-readiness.md) covers the migrations, versions and tests.
 
 ## Repository map
 
@@ -23,7 +25,11 @@ Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example`
 
 Run `npm run dev` to start the web app at `http://localhost:3000` and the Socket.IO server at `http://localhost:4000`. The backend exposes a health check at `/health`. When working with a hosted backend, set `NEXT_PUBLIC_SOCKET_URL` and configure the server's allowed frontend origin.
 
-## Local judging
+## Hosted and local judging
+
+The hosted setup uses [Supabase Edge Function secrets and scheduled retries](docs/operations/deployment.md#hosted-judging). For local development, use a separate Supabase project without Cloudflare secrets or the hosted judging schedule. Running both workers against one queue can send a debate to either provider.
+
+### Local judging
 
 On a trusted machine with [Ollama](https://ollama.com/download), Deno 2 and enough memory for [gpt-oss-20b](https://developers.openai.com/cookbook/articles/gpt-oss/run-locally-ollama), start Ollama on its default loopback address. From this directory run
 
@@ -32,7 +38,7 @@ ollama pull gpt-oss:20b
 npm run judge --prefix backend
 ```
 
-The worker reads `backend/.env` and processes completed debates from that Supabase project. Keep it running for continuous judging. With `-- --once` it processes at most one queued debate and exits. A stopped worker leaves new reviews queued. No OpenAI API key is required. Keep the service-role key and local Ollama port private.
+The worker reads `backend/.env` and processes completed debates from that development project. Keep it running for continuous judging. With `-- --once` it processes at most one queued debate and exits. A stopped worker leaves new reviews queued. No OpenAI API key is required. Keep the service-role key and local Ollama port private.
 
 ## Routine checks
 
@@ -44,4 +50,4 @@ npm run build --prefix backend
 
 From `backend/`, run `node --test dist/debateFormat.test.js dist/moderation.test.js tests/socket.integration.test.mjs` after building. The integration test uses a simulated Supabase service and the frontend's installed Socket.IO client. For the December results and focused retests, see the [QA report](qa/results/20261210-local/REPORT.md).
 
-From `imagine-debate/`, run `deno check --no-lock backend/judge-worker.ts supabase/functions/judge-debate/index.ts` and then `node --test backend/tests/judge-worker.integration.test.mjs`. The test uses a local stand-in for Ollama when the port is free.
+From `imagine-debate/`, run `deno check --no-lock backend/judge-worker.ts supabase/functions/judge-debate/index.ts` and then `node --test backend/tests/edge-functions.integration.test.mjs backend/tests/judge-worker.integration.test.mjs backend/tests/release-migration-layout.test.mjs`. The local worker test uses a stand-in for Ollama when port 11434 is free.

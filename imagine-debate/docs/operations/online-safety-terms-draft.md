@@ -4,7 +4,7 @@
 
 ## Who can play
 
-Imagine Debate is operated by **[legal operator and contact]**. Players must meet the age requirement stated at signup. Use the eligibility and access rules agreed for the release. If the service uses Gemini as its judge, confirm the adult-only setup and its eligibility controls before publishing these terms.
+Imagine Debate is operated by **[legal operator and contact]**. Players must meet the minimum age of 16 and confirm their eligibility. The operator must review the age requirement and safeguards for younger players before publication.
 
 ## How to use Imagine Debate
 

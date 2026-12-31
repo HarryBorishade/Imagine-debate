@@ -1,6 +1,6 @@
 {
   "source": "Imagine Debate repository and linked Supabase migration history",
-  "production_status": "All 13 versions match the linked project as of 2026-12-31. Hashes cover the local SQL files with LF line endings.",
+  "production_status": "All 15 versions are recorded on the linked project as of 2026-12-31. Hashes cover the local SQL files with LF line endings.",
   "records": [
     {
       "version": "20260811215436",
@@ -66,6 +66,16 @@
       "version": "20261230194850",
       "file": "20261230194850_enforce_participant_privacy.sql",
       "sha256_lf": "ed4efe27649008fa8d01955af2d9ec19caadd727864554395ab4f9b63fe1d88a"
+    },
+    {
+      "version": "20261231155636",
+      "file": "20261231155636_schedule_cloudflare_judging.sql",
+      "sha256_lf": "8ddcdb9cd6f9cdb7d6a9fee7c4db68fd32a934fd53feec4704c90e74963cf44b"
+    },
+    {
+      "version": "20261231155738",
+      "file": "20261231155738_scope_judge_scheduler_requests.sql",
+      "sha256_lf": "31aabb24b7ef3b9b3c11d48140817d9c25f1fc3199922c706d15df3a9072cc00"
     }
   ],
   "legacy_versions_requiring_remote_reconciliation": [],

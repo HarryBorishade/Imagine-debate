@@ -1,6 +1,6 @@
 # Proposal: a more interactive Imagine Debate
 
-Release update (21 November 2026): the supplied handover reports the newer mode migration as applied. Current reconciliation and staging requirements are in [release readiness](release-readiness.md). The earlier status and proposal below are historical context; do not replay a superseded migration.
+**Historical proposal.** See the [current debate formats](product/debate-format-proposal.md) and [release record](release-readiness.md) for the deployed migrations and Cloudflare judge. The November notes below describe the earlier design.
 
 Status: The first version is implemented locally as **Open exchange**, alongside the existing Structured mode. A read-only check on 20 November 2026 found that the specified live Supabase project lacked the mode column and unranked constraint, and did not list the delete-account Edge Function. No database changes or deployments were made. The repository does not contain a complete baseline schema, so verify the actual database before applying the migration. The original proposal below includes future ideas that are not yet implemented.
 

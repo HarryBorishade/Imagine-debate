@@ -1,6 +1,6 @@
 # Release: privacy and safety work
 
-Status: working-tree changes, not a legal opinion or confirmation of App Store approval. The operator is an individual. The owner has not confirmed that the existing support email mailbox exists or is monitored. The intended initial audience includes ages 13-17; under-13 access is to be considered separately, including a possible school-managed mode. Live Supabase, hosting configuration, data retention, email delivery and production policies have not been verified. Do not publish the privacy policy as a final account of actual processing until the operator confirms it with a suitably qualified adviser.
+**Historical review.** This file records earlier age and hosting assumptions. The current service uses a self-declared minimum age of 16, participant access checks, blocking and Cloudflare Workers AI. Follow the [current privacy and safety review](operations/release-privacy-safety.md) and [launch checklist](operations/launch-checklist.md) for release decisions.
 
 ## Implemented locally
 
