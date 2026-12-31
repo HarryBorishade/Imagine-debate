@@ -90,7 +90,7 @@ test('Edge Functions enforce identity, recover cached results, and retain report
   }
   try {
     await t.test('judge rejects unauthenticated, invalid and unrelated callers; cached retries repair a failed result', async () => {
-      await withFunction('judge-debate', { ENABLE_GEMINI_JUDGING: '' }, async () => {
+      await withFunction('judge-debate', {}, async () => {
         assert.equal((await request('unconfirmed-player', { debateId: '1234' })).status, 403);
         for (const [token, status] of [[null, 401], ['invalid', 401], ['valid-outsider', 403]]) assert.equal((await request(token, { debateId: '1234' })).status, status);
         for (const debateId of ['01234', '1234.0', '1e3']) {
@@ -107,7 +107,10 @@ test('Edge Functions enforce identity, recover cached results, and retain report
         debate.appraisal_status = 'pending';
         debate.appraisal_result = null;
         for (const token of ['valid-player', serviceKey]) {
-          assert.equal((await request(token, { debateId: '1234' })).status, 503);
+          const queued = await request(token, { debateId: '1234', runLocal: true, winner: 'against' });
+          assert.equal(queued.status, 202);
+          assert.equal(queued.body.queued, true);
+          assert.equal(queued.body.appraisal, undefined);
         }
         assert.equal(ratingCalls.length, 3);
       });

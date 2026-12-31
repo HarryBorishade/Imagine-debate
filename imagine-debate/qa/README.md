@@ -1,6 +1,6 @@
 # Imagine Debate Docker QA
 
-The [10 December report](results/20261210-local/REPORT.md) links the complete case ledger, observed defects and original test logs. This harness uses fabricated accounts in a private Compose network. It runs GoTrue and PostgREST against reconstructed PostgreSQL fixtures. The checked-out Edge handlers run in a Node adapter with Gemini and Resend responses supplied locally.
+The [10 December report](results/20261210-local/REPORT.md) links the complete case ledger, observed defects and original test logs. This harness uses fabricated accounts in a private Compose network. It runs GoTrue and PostgREST against reconstructed PostgreSQL fixtures. The Node gateway simulates Ollama and Resend and invokes the private judging path only for the synthetic service role.
 
 ## Retest on a fresh stack
 

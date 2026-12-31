@@ -1,6 +1,6 @@
 # Imagine Debate
 
-Imagine Debate is a web app for timed, text based debates between two players. Players choose a motion and opposing sides, then receive a scored verdict from Gemini through a Supabase Edge Function.
+Imagine Debate is a web app for timed, text-based debates between two players. Players choose a motion and opposing sides. A private worker running OpenAI’s gpt-oss-20b through Ollama scores completed debates and saves the results in Supabase.
 
 This repository contains a development snapshot. Start with the [buyer and maintainer handover](imagine-debate/docs/HANDOVER.md) for the product, code, operating costs, what has been tested and what needs work before launch.
 

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/socketServer.ts",
     "build": "tsc",
+    "judge": "deno run --no-lock --env-file=.env --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_ANON_KEY --allow-net judge-worker.ts",
     "start": "node dist/socketServer.js"
   },
   "dependencies": {

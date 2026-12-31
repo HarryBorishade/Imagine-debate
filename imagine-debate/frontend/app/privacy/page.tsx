@@ -95,10 +95,10 @@ export default function PrivacyPage() {
                 <li>To create your account and keep you signed in.</li>
                 <li>To run debate rooms, match turns, and store transcripts.</li>
                 <li>
-                  To generate an impartial outcome — completed debate transcripts
-                  are sent to Google&apos;s Gemini models to score and summarise the
-                  debate. Transcripts are processed to produce the appraisal and are
-                  not used by us to train models.
+                  To score and summarise completed debates, our judging software
+                  processes the motion and arguments on a computer running an
+                  open-weight model. It uses the two sides instead of account names.
+                  We use the transcript to produce feedback and do not train models on it.
                 </li>
                 <li>To calculate and display your rating and match history.</li>
                 <li>To show opted-in handles in exact search, manage friend requests and blocks, and deliver debate invitations inside the app.</li>
@@ -135,10 +135,6 @@ export default function PrivacyPage() {
                 <li>
                   <span className="text-cream">Vercel</span> — hosting and delivery
                   of the website.
-                </li>
-                <li>
-                  <span className="text-cream">Google (Gemini API)</span> — AI
-                  appraisal of completed debate transcripts.
                 </li>
                 <li>
                   <span className="text-cream">Google Analytics</span> — usage

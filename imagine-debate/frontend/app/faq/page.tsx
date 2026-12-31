@@ -36,7 +36,7 @@ const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   },
   {
     q: "How is the winner decided?",
-    a: "When both sides have finished, an impartial AI judge reviews the full transcript and scores each side on logic, evidence, rebuttal, clarity, and conduct out of 100. Close or uncertain debates are escalated to a stronger review model for a second opinion. If an opponent leaves or disconnects and does not return in time, the remaining player wins by default.",
+    a: "An AI judge reviews the arguments and scores each side out of 100 for logic, evidence, rebuttal, clarity and conduct. It takes a second look at close or uncertain results. You can check the result on your dashboard after leaving the room. If a player leaves or fails to reconnect in time, the other player wins by forfeit.",
   },
   {
     q: "How do ratings work?",

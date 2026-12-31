@@ -10,12 +10,13 @@ These are setup and review notes for the December snapshot. Build the first revi
 | Web frontend | `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL` | Browser accessible socket URL and public site URL. The local browser uses port 4000 on localhost. Configure the socket URL explicitly for hosted or network use. |
 | Web frontend | `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional support address and Google Analytics measurement ID. Confirm mailbox ownership and verify the consent path. |
 | Socket.IO backend | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL`, `HOST`, `PORT` | Use the same Supabase project. Set `FRONTEND_URL` to the permitted browser origin or comma-separated origins. Defaults are `localhost:3000` for the frontend origin, `0.0.0.0` for the bind host and 4000 for the backend port. |
-| Supabase Edge runtime | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` | Supabase connection and provider credentials. Fresh judging requires explicit enablement. |
+| Supabase Edge runtime | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase connection and verified participant access. |
+| Private judge worker | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env` | Run on the computer hosting Ollama. Follow the [local judging setup](../../README.md#local-judging). |
 | Supabase Edge runtime | `RESEND_API_KEY`, `REPORT_RECIPIENT`, `REPORT_FROM_EMAIL` | Optional report email delivery. Monitor stored reports independently of mail. |
 
 Use the [frontend template](../../frontend/.env.example) and [backend template](../../backend/.env.example) as a reference. Store the service-role and provider keys in the target host's secret store. Use separate credentials for isolated staging. Keep `REDIS_URL` blank for the tested single-worker setup. GitHub contains a historical [backend heartbeat](../../../.github/workflows/keep-backend-warm.yml) with a fixed endpoint. Review its target and whether it should run before connecting a new host.
 
-Keep `ENABLE_GEMINI_JUDGING` unset for the 16+ service. Fresh Gemini requests require an independently restricted adult service and an explicit `true` setting. The QA gateway enables this setting only with simulated provider responses. Cached verdicts can recover missing rating updates with the provider disabled. [Gemini API terms](https://ai.google.dev/gemini-api/terms#age-requirements)
+The worker contacts Ollama at `127.0.0.1:11434` and runs `gpt-oss:20b`. It needs outbound Supabase access only. Keep Ollama on loopback. The worker processes one debate at a time and can reclaim an interrupted review after five minutes. Players can retry failed reviews. The hosted function can recover a saved verdict’s rating update even when the worker is offline.
 
 ## Staging sequence
 

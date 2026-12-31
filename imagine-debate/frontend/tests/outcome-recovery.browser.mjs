@@ -17,7 +17,7 @@ async function wait(fn, label, timeout = 45000) {
 }
 async function listen(server) { await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve)); return server.address().port; }
 const appraisal = { winner: 'for', summary: 'Synthetic saved verdict', scores: { for: { total: 80 }, against: { total: 70 } }, feedback: { for: 'Synthetic feedback', against: 'Synthetic feedback' } };
-let attempts = 0, debateReads = 0, finalized = false, appProcess, chromeProcess, websocket;
+let attempts = 0, debateReads = 0, finalized = false, queued = true, appProcess, chromeProcess, websocket;
 const fake = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', '*'); res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS'); res.setHeader('Content-Type', 'application/json');
   if (req.method === 'OPTIONS') { res.end(); return; }
@@ -25,11 +25,11 @@ const fake = http.createServer(async (req, res) => {
   if (url.pathname === '/auth/v1/user') { res.end(JSON.stringify({ id: '00000000-0000-0000-0000-000000000001', app_metadata: { debate_age_16: true }, user_metadata: {} })); return; }
   if (url.pathname === '/rest/v1/debates') {
     debateReads++;
-    res.end(JSON.stringify({ id: '1234', topic: 'Synthetic outcome', format_version: 'classic_v1', appraisal_status: 'completed', appraisal_error: null, appraisal_result: appraisal, rating_applied: finalized, for_player_id: '00000000-0000-0000-0000-000000000001', against_player_id: '00000000-0000-0000-0000-000000000002', ended_reason: finalized ? 'ai_judged' : null, winning_side: finalized ? 'for' : null })); return;
+    res.end(JSON.stringify({ id: '1234', topic: 'Synthetic outcome', format_version: 'classic_v1', appraisal_status: queued ? 'pending' : 'completed', appraisal_error: null, appraisal_result: queued ? null : appraisal, rating_applied: finalized, for_player_id: '00000000-0000-0000-0000-000000000001', against_player_id: '00000000-0000-0000-0000-000000000002', ended_reason: finalized ? 'ai_judged' : null, winning_side: finalized ? 'for' : null })); return;
   }
   if (url.pathname === '/functions/v1/judge-debate') {
     let body = ''; for await (const part of req) body += part;
-    assert.deepEqual(JSON.parse(body), { debateId: '1234' });
+    assert.deepEqual(JSON.parse(body), { debateId: '1234', retry: false });
     attempts++; finalized = attempts > 1;
     res.end(JSON.stringify({ success: true, cached: true, appraisal, ratingApplied: finalized, ...(finalized ? {} : { ratingError: 'Synthetic retry failure' }) })); return;
   }
@@ -55,6 +55,8 @@ async function main() {
   await command('Page.enable'); await command('Runtime.enable');
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `if(location.port===${JSON.stringify(String(appPort))}) localStorage.setItem('sb-127-auth-token',${JSON.stringify(JSON.stringify(session))});` });
   await command('Page.navigate', { url: `http://127.0.0.1:${appPort}/debate/1234/outcome` });
+  await wait(() => evaluate("document.body.innerText.includes('waiting for the judge')"), 'Pending review did not show the queue');
+  queued = false;
   await wait(() => evaluate("document.body.innerText.includes('FOR wins') && document.body.innerText.includes('Retry saving result')"), 'Saved outcome did not offer result recovery');
   await sleep(400);
   const settledReads = debateReads;
@@ -67,7 +69,7 @@ async function main() {
   await evaluate("[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Retry saving result').click()");
   await wait(() => attempts === 2 && evaluate("document.body.innerText.includes('FOR wins') && !document.body.innerText.includes('The result still needs to finish saving') && !document.body.innerText.includes('Synthetic retry failure')"), 'Successful finalization did not clear recovery status');
   assert.equal(attempts, 2);
-  console.log('PASS: actual outcome UI preserved a saved verdict, displayed a failed retry, and recovered on the next retry using local services.');
+  console.log('PASS: queued review, saved verdict, failed retry and successful recovery with local services.');
 }
 main().catch((error) => { console.error(error.message); process.exitCode = 1; }).finally(async () => {
   if (websocket) websocket.close();

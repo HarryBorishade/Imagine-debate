@@ -1,6 +1,6 @@
 # Imagine Debate
 
-Imagine Debate is a web app for timed debates between two people, with AI judging through Gemini. Start with the [buyer and maintainer handover](docs/HANDOVER.md) for the product, release state and transfer checklist. Use the [documentation index](docs/README.md) to find the feature and operating notes.
+Imagine Debate is a web app for timed debates between two people. A private worker uses OpenAI’s gpt-oss-20b through Ollama to score arguments. Start with the [buyer and maintainer handover](docs/HANDOVER.md) for the product, release state and transfer checklist. Use the [documentation index](docs/README.md) to find the feature and operating notes.
 
 ## Repository map
 
@@ -19,9 +19,20 @@ npm ci --prefix frontend
 npm ci --prefix backend
 ```
 
-Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example` to `backend/.env`. Set the browser and backend keys for the same development Supabase project. A compatible baseline schema is required. The [configuration and deployment guide](docs/operations/deployment.md) lists the settings and database prerequisites. For a self-contained environment that simulates Gemini and email, use the [Docker QA setup](qa/README.md).
+Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example` to `backend/.env`. Set the browser and backend keys for the same development Supabase project. A compatible baseline schema is required. The [configuration and deployment guide](docs/operations/deployment.md) lists the settings and database prerequisites. For a self-contained environment that simulates Ollama and email, use the [Docker QA setup](qa/README.md).
 
 Run `npm run dev` to start the web app at `http://localhost:3000` and the Socket.IO server at `http://localhost:4000`. The backend exposes a health check at `/health`. When working with a hosted backend, set `NEXT_PUBLIC_SOCKET_URL` and configure the server's allowed frontend origin.
+
+## Local judging
+
+On a trusted machine with [Ollama](https://ollama.com/download), Deno 2 and enough memory for [gpt-oss-20b](https://developers.openai.com/cookbook/articles/gpt-oss/run-locally-ollama), start Ollama on its default loopback address. From this directory run
+
+```sh
+ollama pull gpt-oss:20b
+npm run judge --prefix backend
+```
+
+The worker reads `backend/.env` and processes completed debates from that Supabase project. Keep it running for continuous judging. With `-- --once` it processes at most one queued debate and exits. A stopped worker leaves new reviews queued. No OpenAI API key is required. Keep the service-role key and local Ollama port private.
 
 ## Routine checks
 
@@ -32,3 +43,5 @@ npm run build --prefix backend
 ```
 
 From `backend/`, run `node --test dist/debateFormat.test.js dist/moderation.test.js tests/socket.integration.test.mjs` after building. The integration test uses a simulated Supabase service and the frontend's installed Socket.IO client. For the December results and focused retests, see the [QA report](qa/results/20261210-local/REPORT.md).
+
+From `imagine-debate/`, run `deno check --no-lock backend/judge-worker.ts supabase/functions/judge-debate/index.ts` and then `node --test backend/tests/judge-worker.integration.test.mjs`. The test uses a local stand-in for Ollama when the port is free.

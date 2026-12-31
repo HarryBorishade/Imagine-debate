@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { OpponentSafety } from "@/components/OpponentSafety";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/supabaseClient";
@@ -149,7 +149,6 @@ export default function DebateOutcomeWaiting() {
   const [judging, setJudging] = useState(false);
   const [resultFinalized, setResultFinalized] = useState<boolean | null>(null);
   const [finalizationError, setFinalizationError] = useState("");
-  const initialJudgementStarted = useRef(false);
 
   const [myUserId, setMyUserId] = useState<string | null>(null);
   const [participantIds, setParticipantIds] = useState<{
@@ -298,6 +297,7 @@ export default function DebateOutcomeWaiting() {
         {
           body: {
             debateId,
+            retry: appraisalStatus === "failed",
           },
         }
       );
@@ -307,6 +307,11 @@ export default function DebateOutcomeWaiting() {
         await loadDebateState();
         if (hasSavedJudgement) setFinalizationError(detailedError);
         else setJudgeError(detailedError);
+        return;
+      }
+
+      if (data?.queued) {
+        await loadDebateState();
         return;
       }
 
@@ -345,54 +350,28 @@ export default function DebateOutcomeWaiting() {
     isValidDebateId,
     judging,
     hasSavedJudgement,
+    appraisalStatus,
     loadDebateState,
   ]);
 
   useEffect(() => {
     if (!isValidDebateId) return;
-
-    // Genuine fetch-on-mount: loadDebateState() awaits a real Supabase
-    // round trip before any state update, and this decides whether to
-    // kick off a one-time AI judgement — not a synchronous render loop.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadDebateState().then((debate) => {
-      if (
-        !debate ||
-        debate.ended_reason === "safety_stop" ||
-        initialJudgementStarted.current ||
-        debate.appraisal_status === "completed" ||
-        // The backend already kicks off judging the moment a debate
-        // finishes normally — by the time this page loads it has very
-        // often already claimed the "processing" lock, so calling
-        // runJudgement() here would just hit a 409 and show a spurious
-        // error. The 3s poller below already handles "processing".
-        debate.appraisal_status === "processing" ||
-        // Forfeited debates never get queued for AI appraisal at all (only
-        // the normal-completion path sets appraisal_status) — there's
-        // nothing to judge, and a forfeit may not even have both sides'
-        // arguments recorded.
-        debate.ended_reason?.startsWith("forfeit")
-      ) {
-        return;
-      }
-
-      initialJudgementStarted.current = true;
-      void runJudgement();
-    });
-  }, [isValidDebateId, loadDebateState, runJudgement]);
+    const initialRead = window.setTimeout(() => void loadDebateState(), 0);
+    return () => window.clearTimeout(initialRead);
+  }, [isValidDebateId, loadDebateState]);
 
   useEffect(() => {
     if (
       !isValidDebateId ||
       judgement ||
-      appraisalStatus !== "processing"
+      (appraisalStatus !== "processing" && appraisalStatus !== "pending")
     ) {
       return;
     }
 
     const poller = window.setInterval(() => {
       void loadDebateState();
-    }, 3000);
+    }, appraisalStatus === "pending" ? 10000 : 3000);
 
     return () => window.clearInterval(poller);
   }, [
@@ -436,7 +415,7 @@ export default function DebateOutcomeWaiting() {
     appraisalStatus === "processing"
       ? "The AI judge is reviewing the saved arguments."
       : appraisalStatus === "pending"
-        ? "The debate is queued and ready for AI review."
+        ? "Your debate is waiting for the judge. You can leave this page and check the result from your dashboard."
         : "The final arguments are in. Keep this page open while the AI judge appraises the debate.";
 
   if (!isValidDebateId) return null;
@@ -562,7 +541,7 @@ export default function DebateOutcomeWaiting() {
               </div>
             )}
 
-            {!judgement && !forfeit && (
+            {!judgement && !forfeit && !judgeError && (
               <div className="mb-8 rounded-2xl border border-line bg-black/20 p-5">
                 <div className="mb-4 flex items-center justify-between gap-3 text-sm">
                   <span className="font-medium text-[#c7c0b3]">
@@ -589,7 +568,7 @@ export default function DebateOutcomeWaiting() {
                       }`}
                     >
                       <div className="dossier-index mb-2">
-                        {index < 2 ? "Done" : "In progress"}
+                        {index < 2 ? "Done" : appraisalStatus === "pending" ? "Queued" : "In progress"}
                       </div>
 
                       <p className="text-xs font-semibold leading-snug">

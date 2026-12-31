@@ -11,7 +11,7 @@ This is the repository's list of work to resume before bringing playable access 
 
 ## Saved for later
 
-- [ ] Decide the launch audience and AI setup. An interactive service retaining Gemini needs an effectively enforced adult-only policy and active Cloud Billing for UK availability. A 16+ launch needs to remove Gemini or use a provider whose terms allow the intended audience. Reassess age access and protections once decided. [Gemini API terms](https://aistudio.google.com/docs/terms#age-requirements)
+- [ ] Verify the 16+ setup with a running gpt-oss-20b worker. Review the host’s access controls and test feedback quality, safety and scoring consistency using synthetic debates. Reassess the age and moderation safeguards before launch. [Local judging setup](../../README.md#local-judging)
 - [ ] If going online early, prepare a landing page and synthetic demo with live signup, room access and judging disabled at the service layer. Verify routes and APIs before sharing it.
 - [ ] Complete the privacy and data protection work. Verify controller details, lawful bases, providers and transfer safeguards. Confirm retention for debates, reports, accounts, logs and backups and test deletion and rights handling. Check the ICO fee, complaints process, cookie settings and need for a DPIA. Verify that the dashboard explains history without claiming automatic 30-day deletion. [Privacy and safety review](release-privacy-safety.md)
 - [ ] Verify the signup age check in staging. Confirm the birth date is absent from signup, account reads and fresh sign-in. Retest blocked-list privacy and participant-only transcript and profile access.

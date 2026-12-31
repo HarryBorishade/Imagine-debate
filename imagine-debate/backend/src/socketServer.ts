@@ -371,11 +371,8 @@ function buildTurnPayload(debateId: string, room: DebateRoom) {
   };
 }
 
-// Kicks off AI judging the moment a debate finishes normally, instead of
-// waiting for a participant to happen to open the outcome page. Fire-and-
-// forget by design: judge-debate is idempotent (it checks appraisal_status
-// before doing any work), and a failure here should never affect the
-// socket server or block the room from tearing down.
+// The pending database row is the durable queue. A failed notification
+// must not prevent the private worker from picking up the debate.
 async function triggerJudging(debateId: string): Promise<void> {
   const { error } = await supabase.functions.invoke("judge-debate", {
     body: { debateId },
@@ -437,7 +434,7 @@ async function emitDebateCompleted(debateId: string): Promise<void> {
       debateName: room.debateName,
       appraisalStatus: "pending",
       message: "Debate completed. AI appraisal is now pending.",
-      pipelineVersion: "010707",
+      pipelineVersion: "gpt-oss-v1",
     });
 
     void triggerJudging(debateId).catch((err) => {
