@@ -43,6 +43,20 @@ await run('Q05-C/current-variant',async()=>{assert.equal(smoke.block.reason,'saf
 await run('J03-C',async()=>{for(const r of [smoke.classic,smoke.exchange])for(const [table,k] of [['debates','id'],['messages','debate_id']]){
  for(const actor of [a,b])assert.ok((await rows(table,k+'=eq.'+r.code,actor.t)).length>0);
  for(const t of [c.t,anon]){const deniedRead=await request('/rest/v1/'+table+'?'+k+'=eq.'+r.code,t);assert.ok(deniedRead.status>=400||deniedRead.data.length===0);}}});
+await run('participant-privacy',async()=>{
+ const code=smoke.classic.code;
+ const judgement={debate_id:code,winner:'for',scores:{},summary:'Synthetic',feedback_for:'Test',feedback_against:'Test'};
+ good(await request('/rest/v1/debate_judgements',service,judgement));
+ for(const player of [a,b])assert.equal((await rows('debate_judgements','debate_id=eq.'+code,player.t)).length,1);
+ assert.deepEqual(await rows('debate_judgements','debate_id=eq.'+code,c.t),[]);
+ denied(await request('/rest/v1/debate_judgements',anon));
+ denied(await rpc('check_debate_code',anon,{p_code:code}));
+ denied(await rpc('socket_room_access',a.t,{p_code:code,p_player:a.id}));
+ denied(await request('/rest/v1/reports',a.t,{debate_id:code,reporter_id:a.id,reported_user_id:b.id,reason:'Synthetic report'}));
+ denied(await request('/rest/v1/debates',a.t,{id:'9999',topic:'Synthetic',created_by:a.id}));
+ denied(await request('/rest/v1/enquiries',a.t,{user_id:b.id,name:'Fixture',email:a.email,message:'Synthetic enquiry'}));
+ denied(await request('/rest/v1/enquiries',a.t));
+});
 await run('K04-C',async()=>{assert.ok(smoke.block);good(await request('/qa/fault?value=mail',service,{}));try{
  const out=good(await request('/functions/v1/submit-report',a.t,{debateId:smoke.block.code,reason:'Synthetic QA moderation report.'}));assert.equal(out.emailSent,false);const [saved]=await rows('reports','id=eq.'+out.reportId);assert.equal(saved.reporter_id,a.id);assert.equal(saved.reported_user_id,b.id);return {id:out.reportId,mail:false};
  }finally{good(await request('/qa/fault?value=none',service,{}));}});

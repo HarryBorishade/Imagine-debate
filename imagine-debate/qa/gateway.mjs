@@ -9,7 +9,7 @@ const require = createRequire('/app/backend/package.json');
 const ts=require('typescript');
 const nativeFetch=globalThis.fetch;
 const counters={judge:0,mail:0,models:{}};
-const env={SUPABASE_URL:'http://gateway:8000',SUPABASE_ANON_KEY:key('anon'),SUPABASE_SERVICE_ROLE_KEY:key('service_role'),GEMINI_API_KEY:'fixture',RESEND_API_KEY:'fixture',REPORT_RECIPIENT:'review@example.invalid',REPORT_FROM_EMAIL:'app@example.invalid'};
+const env={SUPABASE_URL:'http://gateway:8000',SUPABASE_ANON_KEY:key('anon'),SUPABASE_SERVICE_ROLE_KEY:key('service_role'),ENABLE_GEMINI_JUDGING:'true',GEMINI_API_KEY:'fixture',RESEND_API_KEY:'fixture',REPORT_RECIPIENT:'review@example.invalid',REPORT_FROM_EMAIL:'app@example.invalid'};
 const handlers={};
 let fault='none';
 async function localFetch(input,options) {

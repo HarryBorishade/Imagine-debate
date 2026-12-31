@@ -463,7 +463,7 @@ serve(async (request: Request): Promise<Response> => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
 
-  if (!supabaseUrl || !anonKey || !serviceRoleKey || !geminiApiKey) {
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     return jsonResponse(
       {
         error:
@@ -611,6 +611,13 @@ serve(async (request: Request): Promise<Response> => {
         appraisal: debate.appraisal_result,
         ...resultStatus,
       });
+    }
+
+    // The 16+ service must not forward transcripts to an adult-only provider.
+    // This switch is for an independently restricted adult deployment or
+    // the isolated QA gateway. Cached verdicts can recover without a model.
+    if (Deno.env.get("ENABLE_GEMINI_JUDGING") !== "true" || !geminiApiKey) {
+      return jsonResponse({ error: "AI judging is unavailable for this deployment." }, 503);
     }
 
     if (debate.appraisal_status === "processing") {

@@ -35,6 +35,7 @@ The normal flow is signup or sign-in, then room creation or joining, then a Sock
 
 ## Source and deployment status
 
+- The linked Supabase project has the 16+ signup check, participant-only records, private invitations and reporting safeguards. Fresh Gemini requests are paused for the 16+ service. See the [verified database and function versions](release-readiness.md).
 - `codex/december-development-snapshot` holds the December features and QA evidence. GitHub `master` was at `63d848a` at the time of the snapshot push. The merged default branch preserves those password recovery and migration changes alongside the December snapshot.
 - Review the merged migration list against the target database before applying any SQL. The repository migrations build on prior tables. The Docker database is a synthetic test schema.
 - The application has four deployment steps to coordinate on a reviewed staging branch. These are the database, Supabase Edge Functions, Socket.IO server and web frontend. The [deployment notes](operations/deployment.md) describe the order, configuration and verification.

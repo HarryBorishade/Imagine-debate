@@ -2,7 +2,10 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $migrations = Join-Path $root 'supabase\migrations'
-$records = (Get-Content -LiteralPath (Join-Path $root 'supabase\release-migration-records.json') -Raw | ConvertFrom-Json).records
+# This fixture models the five original November release migrations. The
+# complete QA database also covers the later policy and participant changes.
+$records = (Get-Content -LiteralPath (Join-Path $root 'supabase\release-migration-records.json') -Raw | ConvertFrom-Json).records |
+  Where-Object { $_.version -ge '20261121145724' -and $_.version -le '20261121150056' }
 $fixture = Join-Path $PSScriptRoot 'hardening-fixture.sql'
 $scheduler = Join-Path $migrations '20261121151618_verify_cleanup_scheduler_access.sql'
 $social = Join-Path $migrations '20261121152000_private_friends_and_invites.sql'

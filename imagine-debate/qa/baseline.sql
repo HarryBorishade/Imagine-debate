@@ -22,4 +22,14 @@ create table public.messages (
 create function public.cleanup_stale_debates() returns void language plpgsql as $$ begin return; end $$;
 create function public.delete_debates_older_than_30_days() returns void language plpgsql as $$ begin return; end $$;
 
+-- Legacy objects used by the hosted November policy migration.
+create function public.rls_auto_enable() returns event_trigger language plpgsql as $$ begin return; end $$;
+create table public.debate_judgements (
+ id uuid primary key default gen_random_uuid(), debate_id text not null unique references public.debates(id) on delete cascade,
+ winner text not null, scores jsonb not null, summary text not null, feedback_for text not null, feedback_against text not null
+);
+alter table public.debate_judgements enable row level security;
+create policy "Authenticated users can read debate judgements" on public.debate_judgements
+ for select to authenticated using (true);
+
 insert into public.debates(id,topic,status) values('1000','Legacy fixture','completed');

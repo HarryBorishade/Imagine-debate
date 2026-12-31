@@ -1,4 +1,4 @@
-﻿BEGIN;
+BEGIN;
 SET LOCAL lock_timeout = '5s';
 
 -- Verification only: keep existing schedules, commands and grants unchanged.

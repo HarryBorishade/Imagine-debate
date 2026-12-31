@@ -7,7 +7,7 @@ const supabase = new URL('../../supabase/', import.meta.url);
 const migrations = new URL('migrations/', supabase);
 const manifest = JSON.parse(await readFile(new URL('release-migration-records.json', supabase), 'utf8'));
 
-test('reported applied migration records retain the exact supplied SQL', async () => {
+test('applied migration records retain their checked-in SQL', async () => {
   for (const record of manifest.records) {
     const sql = (await readFile(new URL(record.file, migrations), 'utf8')).replace(/\r\n/g, '\n');
     assert.equal(createHash('sha256').update(sql).digest('hex'), record.sha256_lf, record.file);

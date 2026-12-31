@@ -19,8 +19,8 @@ test('Edge Functions enforce identity, recover cached results, and retain report
     res.setHeader('Content-Type', 'application/json');
     if (url.pathname === '/auth/v1/user') {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
-      if (!['valid-player', 'valid-outsider'].includes(token)) { res.statusCode = 401; res.end(JSON.stringify({ message: 'Invalid test token' })); return; }
-      res.end(JSON.stringify({ id: token === 'valid-player' ? '00000000-0000-0000-0000-000000000001' : '00000000-0000-0000-0000-000000000003', app_metadata: { debate_age_16: true }, user_metadata: {} })); return;
+      if (!['valid-player', 'valid-outsider', 'unconfirmed-player'].includes(token)) { res.statusCode = 401; res.end(JSON.stringify({ message: 'Invalid test token' })); return; }
+      res.end(JSON.stringify({ id: token === 'valid-outsider' ? '00000000-0000-0000-0000-000000000003' : '00000000-0000-0000-0000-000000000001', app_metadata: { debate_age_16: token !== 'unconfirmed-player' }, user_metadata: {} })); return;
     }
     if (url.pathname.startsWith('/auth/v1/admin/users/') && req.method === 'DELETE') {
       assert.equal(req.headers.authorization, `Bearer ${serviceKey}`);
@@ -90,7 +90,8 @@ test('Edge Functions enforce identity, recover cached results, and retain report
   }
   try {
     await t.test('judge rejects unauthenticated, invalid and unrelated callers; cached retries repair a failed result', async () => {
-      await withFunction('judge-debate', {}, async () => {
+      await withFunction('judge-debate', { ENABLE_GEMINI_JUDGING: '' }, async () => {
+        assert.equal((await request('unconfirmed-player', { debateId: '1234' })).status, 403);
         for (const [token, status] of [[null, 401], ['invalid', 401], ['valid-outsider', 403]]) assert.equal((await request(token, { debateId: '1234' })).status, status);
         for (const debateId of ['01234', '1234.0', '1e3']) {
           assert.equal((await request('valid-player', { debateId })).status, 400);
@@ -103,6 +104,12 @@ test('Edge Functions enforce identity, recover cached results, and retain report
         const repeated = await request(serviceKey, { debateId: '1234' });
         assert.equal(repeated.status, 200); assert.equal(repeated.body.ratingApplied, true);
         assert.equal(finalizations, 1); assert.equal(ratingCalls.length, 3);
+        debate.appraisal_status = 'pending';
+        debate.appraisal_result = null;
+        for (const token of ['valid-player', serviceKey]) {
+          assert.equal((await request(token, { debateId: '1234' })).status, 503);
+        }
+        assert.equal(ratingCalls.length, 3);
       });
     });
     for (const emailConfigured of [false, true]) await t.test(`reports survive notification ${emailConfigured ? 'network denial' : 'missing configuration'}`, async () => {
