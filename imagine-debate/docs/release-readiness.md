@@ -1,5 +1,7 @@
 # Supabase release status
 
+The [1 January 2027 Docker rehearsal](../qa/README.md#launch-rehearsal-on-1-january-2027) verified two-player signup, both debate formats, verdicts and ratings with simulated Cloudflare responses. The [launch checklist](operations/launch-checklist.md) covers the remaining hosted checks.
+
 On 30 December 2026 the linked Supabase project received the social, age and participant privacy migrations. On 31 December it received two more migrations for Cloudflare judging and scheduled retries. The linked project now records **15 migrations**. The [migration manifest](../supabase/release-migration-records.json) records local SQL hashes. The two new files match the hosted statements after normalising line endings and trailing newlines. The November policy optimisation was recovered from hosted history.
 
 ## Live status on 31 December 2026

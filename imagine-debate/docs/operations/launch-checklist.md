@@ -6,6 +6,8 @@
 
 - [x] Apply the Supabase age, participant privacy and judging migrations. Verify the 15 versions and the deployed judge and report handlers.
 - [x] Test both Cloudflare secrets with a synthetic debate, install scheduled recovery and stop local judging. Verify duplicate claims and rate-limit handling with simulated responses.
+- [x] Complete both formats with two mobile browsers in Docker and verify the verdict, dashboard ratings, age checks, account deletion and access controls. [1 January rehearsal](../../qa/README.md#launch-rehearsal-on-1-january-2027)
+- [ ] Check scheduler recovery when an incomplete row precedes a valid debate. A pending legacy fixture without participants blocked later retries in Docker. The hosted queue was empty. Ensure invalid rows cannot stall recovery and confirm how interrupted rooms are handled before launch.
 - [ ] Confirm the production domain and access policy in [Vercel Deployment Protection](https://vercel.com/docs/deployment-protection). Verify the intended pilot users can reach signup and sign-in without a Vercel account.
 - [ ] Confirm the deployed frontend and Render server versions. Check the socket URL, permitted browser origin, Supabase Auth redirects and the signup token flow. Verify email confirmation and password recovery with the configured mailbox.
 - [ ] Run a ranked Structured debate and an unranked Open Exchange using two separate test accounts. Verify room admission, turns, reconnect, both verdicts and a single rating update for the ranked match. Check that Open Exchange and safety closures leave ratings unchanged. Verify a failed review leaves ratings unchanged until a valid result is saved. Check that an unrelated account cannot read the transcript.

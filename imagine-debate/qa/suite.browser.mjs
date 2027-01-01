@@ -31,11 +31,47 @@ try{
  });
  const ctxB=await mk(),b=await ctxB.newPage();b.setDefaultTimeout(12000);
  await goto(b,'/');await button(b,'Reject').click();
- let code,created=false;
  await check('A02-C/browser',async()=>{await Promise.all([sign(page,'a'),sign(b,'b')]);return {twoSignedIn:true};});
- await check('B02-C/browser',async()=>{await goto(page,'/debate/create');await page.getByPlaceholder(/AI should regulate/).fill('Browser fixture '+runKey);await page.getByRole('button',{name:/Open exchange/}).click();await button(page,'Create debate').click();await page.waitForURL('**/lobby');code=page.url().split('/').at(-2);await page.getByText('Waiting for opponent',{exact:true}).waitFor();created=true;return {code};});
- if(created)await check('L03-C/two-browser',async()=>{await goto(b,'/debate/join');await b.getByLabel('4-digit debate code').fill(code);await b.getByRole('button',{name:/Join debate/}).click();await b.waitForURL('**/lobby');
- await button(page,'for').click();await button(b,'against').click();await button(page,"I'm ready").click();await button(b,"I'm ready").click();await Promise.all([page,b].map(p=>p.waitForURL('**/room',{timeout:30000})));
- const seq=[page,b,b,page,b,page,b,page];for(const [i,p] of seq.entries()){const input=p.locator('textarea:enabled');await input.fill('Browser fixture turn '+i);await input.press('Enter');await p.getByText('Browser fixture turn '+i,{exact:true}).first().waitFor().catch(e=>{if(i<7)throw e;});}
- await Promise.all([page,b].map(p=>p.waitForURL('**/outcome',{timeout:25000})));const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false);return {code,width:375,turns:8,keyboardSubmit:true};});
+ for(const mode of ['Structured','Open exchange']){
+  await check('L03-C/two-browser/'+mode,async()=>{
+   await goto(page,'/debate/create');
+   await page.getByPlaceholder(/AI should regulate/).fill('Browser fixture '+runKey);
+   await page.getByRole('button',{name:new RegExp(mode)}).click();
+   await button(page,'Create debate').click();
+   await page.waitForURL('**/lobby');
+   const code=page.url().split('/').at(-2);
+   await page.getByText('Waiting for opponent',{exact:true}).waitFor();
+   await goto(b,'/debate/join');
+   await b.getByLabel('4-digit debate code').fill(code);
+   await b.getByRole('button',{name:/Join debate/}).click();
+   await b.waitForURL('**/lobby');
+   await button(page,'for').click();
+   await button(b,'against').click();
+   await button(page,"I'm ready").click();
+   await button(b,"I'm ready").click();
+   const players=[page,b];
+   await Promise.all(players.map(p=>p.waitForURL('**/room',{timeout:30000})));
+   const seq=mode==='Structured'?Array.from({length:14},(_,i)=>players[i%2]):[page,b,b,page,b,page,b,page];
+   for(const [i,p] of seq.entries()){
+    const input=p.locator('textarea:enabled');
+    await input.fill('Browser fixture turn '+i);
+    await input.press('Enter');
+    if(i<seq.length-1)await p.getByText('Browser fixture turn '+i,{exact:true}).first().waitFor();
+   }
+   await Promise.all(players.map(async p=>{
+    await p.waitForURL('**/outcome',{timeout:25000});
+    await p.getByText('FOR wins',{exact:true}).waitFor({timeout:25000});
+    for(const score of ['80 / 100','70 / 100'])await p.getByText(score,{exact:true}).waitFor();
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await p.reload();
+    await p.getByText('FOR wins',{exact:true}).waitFor();
+   }));
+   const ratings=[416,384];
+   await Promise.all(players.map(async (p,i)=>{
+    await goto(p,'/dashboard');
+    await p.getByText(String(ratings[i]),{exact:true}).first().waitFor();
+   }));
+   return {code,width:375,turns:seq.length,verdict:'FOR wins',ratings};
+  });
+ }
 } finally {await browser.close();}

@@ -1,6 +1,12 @@
 create role anon nologin;
+create schema extensions;
+create extension pgcrypto with schema extensions;
+create extension supabase_vault;
+create extension pg_cron;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
+-- Match hosted Vault permissions for the scheduler verification view.
+grant execute on function vault._crypto_aead_det_decrypt(bytea,bytea,bigint,bytea,bytea) to service_role;
 create role authenticator login password 'qa-local-only';
 grant anon, authenticated, service_role to authenticator;
 create role qa_auth login password 'qa-local-only';

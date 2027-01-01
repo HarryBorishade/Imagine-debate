@@ -1,8 +1,16 @@
 # Imagine Debate Docker QA
 
-The [10 December report](results/20261210-local/REPORT.md) links the complete case ledger, observed defects and original test logs. This harness uses fabricated accounts in a private Compose network. It runs GoTrue and PostgREST against reconstructed PostgreSQL fixtures. The Node gateway simulates Ollama and Resend and invokes the private judging path only for the synthetic service role.
+The [10 December report](results/20261210-local/REPORT.md) links the original test logs. The current harness uses fabricated accounts on an internal Compose network. It runs GoTrue and PostgREST against a reconstructed schema on Supabase PostgreSQL. The Node gateway runs the checked-in Edge handlers with simulated Cloudflare Workers AI and Resend responses.
 
-The [31 December release record](../docs/release-readiness.md#judging-changes-and-verification) covers the separate live Cloudflare sample and simulated retry checks. The Docker harness exercises the local worker path. For a hosted release, also verify both browsers can join the game server and see the same verdict with the local worker stopped.
+The [31 December release record](../docs/release-readiness.md#judging-changes-and-verification) covers a separate live Cloudflare sample. Keep the Docker network internal and `cron.launch_active_jobs=off` because the migrations include a hosted URL. Local Auth confirms email automatically. The browser tests use the production build with local configuration.
+
+## Launch rehearsal on 1 January 2027
+
+The frontend production build, lint, backend build and all 15 migrations passed. Both mobile sessions signed up, joined rooms and completed both debate formats. They saw the same 80–70 fixture verdict after refresh. The ranked 14-turn match moved ratings from 400 each to 416 and 384. The eight-turn Open Exchange left both ratings unchanged.
+
+The checks covered age boundaries, token reuse, private transcripts, invitations, blocking, forfeits, deletion of a test account, reporting during mail failure, duplicate review requests and cached result recovery. Simulated rate limits delayed retry for one hour. Timeouts and provider errors delayed retry for five minutes. The backup rehearsal restored application data and permissions with the scheduler excluded.
+
+The signed retry worked against the local gateway after correcting the test database's Vault permissions to match the hosted service role. An older fixture marked pending without two participants returned HTTP 409 and blocked later retries. The fixture now uses `not_ready`. The hosted queue was empty. A server restart preserved committed messages but prevented resumption of an active room. See the [launch checklist](../docs/operations/launch-checklist.md) for the remaining work.
 
 ## Retest on a fresh stack
 
@@ -27,7 +35,7 @@ Wait for GoTrue to finish its migrations before running `init.sh`. Wait for Next
 | Concurrency for specific operations and blocked-list privacy | `run --rm --no-deps runner node qa/extra.mjs` |
 | Judge arithmetic, transcript ordering, ID and word limits | `run --rm --no-deps runner node qa/judge-unit.mjs` |
 | Judge retries, ratings and report failures | `run --rm --no-deps runner node qa/faults.mjs` |
-| Browser signup, consent, support form and mobile Open Exchange | `run --rm --no-deps browser` |
+| Browser signup, consent, support form, both debate formats, verdicts and ratings | `run --rm --no-deps browser` |
 | Original socket regression | `run --rm --no-deps -w /app/backend runner node --test tests/socket.integration.test.mjs` |
 | Original November social fixture | `exec -T db sh /qa/legacy-social.sh` |
 | Synthetic database dump/restore and privilege checks | `exec -T db sh /qa/restore.sh` |

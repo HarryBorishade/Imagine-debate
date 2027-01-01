@@ -24,6 +24,14 @@ export async function user(n,dob='1995-04-15'){
 }
 export const rpc=(fn,t,args={})=>request('/rest/v1/rpc/'+fn,t,args);
 export const rows=async(table,query,t=service)=>good(await request('/rest/v1/'+table+'?'+query,t));
+export async function waitForReview(code, ready) {
+ for(let i=0;i<60;i++){
+  const [row]=await rows('debates','id=eq.'+code);
+  if(ready(row))return row;
+  await sleep(100);
+ }
+ throw Error('Timed out waiting for review of '+code);
+}
 export const roomArgs=(mode='classic_v1',ranked=false,invite=null)=>({p_topic:'Synthetic transport policy',p_description:'Test fixture',p_ranked:ranked,p_format:mode,p_seconds:30,p_invitee:invite});
 export const create=async(a,...rest)=>good(await rpc('create_debate_room',a.t,roomArgs(...rest)));
 export function wait(s,name,when=()=>true,ms=8000){return new Promise((resolve,reject)=>{

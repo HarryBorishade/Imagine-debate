@@ -1,7 +1,6 @@
 // Private test gateway. Auth and Data API calls go to real local services.
-// The three checked-out Edge handlers run through a Node adapter. Only the
-// Ollama and Resend are simulated. The worker path is available only to the
-// harness's synthetic service account on this private network.
+// The checked-out Edge handlers run through a Node adapter. Workers AI and
+// Resend are simulated and the network is isolated from production.
 import http from 'node:http';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
@@ -12,6 +11,9 @@ const nativeFetch=globalThis.fetch;
 const counters={judge:0,mail:0,models:{}};
 const env={SUPABASE_URL:'http://gateway:8000',SUPABASE_ANON_KEY:key('anon'),SUPABASE_SERVICE_ROLE_KEY:key('service_role'),RESEND_API_KEY:'fixture',REPORT_RECIPIENT:'review@example.invalid',REPORT_FROM_EMAIL:'app@example.invalid'};
 const handlers={};
+env.CLOUDFLARE_ACCOUNT_ID='0'.repeat(32);
+env.CLOUDFLARE_API_TOKEN='synthetic-workers-ai';
+globalThis.EdgeRuntime={waitUntil:task=>task.catch(error=>console.error('Background task failed',error.name))};
 let fault='none';
 async function localFetch(input,options) {
  const url=typeof input==='string'?input:input.url??String(input);
@@ -19,14 +21,18 @@ async function localFetch(input,options) {
    if(fault==='mail')throw Error('Synthetic mail outage');
    counters.mail++;return Response.json({id:'captured'});
  }
- if(url==='http://127.0.0.1:11434/api/chat'){
+ if(url==='https://api.cloudflare.com/client/v4/accounts/'+env.CLOUDFLARE_ACCOUNT_ID+'/ai/v1/chat/completions'){
    const body=JSON.parse(options.body);
-   if(body.model!=='gpt-oss:20b'||body.stream!==false||!body.format?.properties?.scores||body.messages[0]?.role!=='system'||body.messages[1]?.content?.includes('Speaker:'))throw Error('Invalid local inference request');
+   if(options.headers.Authorization!=='Bearer '+env.CLOUDFLARE_API_TOKEN||
+     body.model!=='@cf/openai/gpt-oss-20b'||body.stream!==false||
+     !body.response_format?.json_schema?.schema?.properties?.scores||
+     body.messages[0]?.role!=='system'||body.messages[1]?.content?.includes('Speaker:')||
+     !['low','medium'].includes(body.reasoning_effort))throw Error('Invalid Workers AI request');
    counters.judge++;
    const model=body.model;counters.models[model]=(counters.models[model]??0)+1;
    if(fault==='timeout')throw new DOMException('Synthetic timeout','AbortError');
    if(fault==='quota')return Response.json({error:'Synthetic quota'},{status:429});
-   if(fault==='invalid')return Response.json({model,done:true,done_reason:'stop',message:{content:'invalid fixture response'}});
+   if(fault==='invalid')return Response.json({model,choices:[{finish_reason:'stop',message:{content:'invalid fixture response'}}]});
    if(fault==='judge')return Response.json({error:'Synthetic provider outage'},{status:503});
    const score=v=>({logic:v,evidence:v,rebuttal:v,clarity:v,conduct:v,total:v*5});
    const result={canary:'010707',winner:'for',scores:{for:score(16),against:score(14)},summary:'Synthetic appraisal',feedback:{for:'Synthetic feedback',against:'Synthetic feedback'},confidence:0.95,requires_stronger_review:false};
@@ -34,14 +40,14 @@ async function localFetch(input,options) {
    if(fault==='low')result.confidence=0.74;
    if(fault==='manual')result.requires_stronger_review=true;
    if(fault==='bad-score')result.scores.for.logic=21;
-   return Response.json({model,done:true,done_reason:fault==='truncated'?'length':'stop',message:{content:JSON.stringify(result),thinking:'Synthetic private field'}});
+   return Response.json({model,choices:[{finish_reason:fault==='truncated'?'length':'stop',message:{content:JSON.stringify(result),reasoning_content:'Synthetic private field'}}]});
  }
  return nativeFetch(input,options);
 }
 for (const name of ['judge-debate','submit-report','delete-account']) {
  const file=name==='judge-debate'?'judge.ts':'index.ts';
  const source=fs.readFileSync('/app/supabase/functions/'+name+'/'+file,'utf8').replace(/^import .*;\s*$/gm,'')
-   .replace(/^export /gm,'')+(name==='judge-debate'?'\nserve(request=>handleJudge(request,request.headers.get("Authorization")==="Bearer "+Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")));':'');
+   .replace(/^export /gm,'')+(name==='judge-debate'?'\nserve(request=>handleJudge(request));':'');
  const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
  new Function('serve','createClient','Deno','fetch',js)(fn=>handlers[name]=fn,require('@supabase/supabase-js').createClient,{env:{get:k=>env[k]}},localFetch);
 }

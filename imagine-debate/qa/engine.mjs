@@ -24,6 +24,18 @@ await run('F03-U',async()=>{const f=await fixture();try{await f.start();f.evt(0,
  const expected='A thoughtful café argument.\n'+Array(96).fill('word').join(' ');const saved=wait(f.s[0],'new_message');f.evt(0,'send_message',{content:expected});assert.equal((await saved).content,expected);assert.equal((await f.history()).length,1);return 'Empty/over-limit create no turn; UTF-8 multiline 100-word argument persisted';}finally{f.close();}});
 await run('R02-C',async()=>{const f=await fixture('open_exchange_v1',2);try{await f.start();const saved=wait(f.s[0],'new_message');f.evt(0,'draft_update',{content:'Old draft'});f.evt(0,'draft_update',{content:'Current draft'});assert.equal((await saved).content,'Current draft');const empty=wait(f.s[0],'turn_started',v=>v.turnIndex===2);await empty;
  const blocked=wait(f.s[0],'draft_blocked');f.evt(1,'draft_update',{content:'shithead'});await blocked;const h=await f.history();assert.equal(h.length,1);assert.equal(h[0].content,'Current draft');return {code:f.code,stored:1};}finally{f.close();}});
+await run('R02-C/oversized-draft',async()=>{
+ const f=await fixture('open_exchange_v1',2);
+ try{
+  await f.start();
+  const blocked=Promise.all(f.s.map(s=>wait(s,'draft_blocked')));
+  const next=wait(f.s[0],'turn_started',v=>v.turnIndex===1);
+  f.evt(0,'draft_update',{content:Array(101).fill('word').join(' ')});
+  await blocked;
+  await next;
+  assert.deepEqual(await f.history(),[]);
+ }finally{f.close();}
+});
 await run('E01-U/E02-C/timeout',async()=>{const f=await fixture('open_exchange_v1',2);try{await f.start();const seq=[0,1,1,0,1,0,1,0];for(let i=0;i<7;i++){const next=wait(f.s[0],'turn_started',v=>v.turnIndex===i+1);f.evt(seq[i],i===4?'pass_turn':'send_message',{content:'Can we consider example '+i+'?'});await next;}
  const end=await Promise.all(f.s.map(s=>wait(s,'debate_completed')));assert.equal(end[0].debateId,end[1].debateId);f.evt(0,'send_message',{content:'After the last turn'});await sleep(400);
  const h=await f.history();assert.deepEqual(h.map(m=>m.turn_index),[0,1,2,3,5,6]);const [r]=await rows('debates','id=eq.'+f.code);assert.equal(r.ranked,false);for(const p of f.players)assert.equal((await rows('profiles','id=eq.'+p.id))[0].rating,400);return {code:f.code,end:r.status,stored:h.length};}finally{f.close();}});

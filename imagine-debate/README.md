@@ -21,7 +21,7 @@ npm ci --prefix frontend
 npm ci --prefix backend
 ```
 
-Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example` to `backend/.env`. Set the browser and backend keys for the same development Supabase project. A compatible baseline schema is required. The [configuration and deployment guide](docs/operations/deployment.md) lists the settings and database prerequisites. For a self-contained environment that simulates Ollama and email, use the [Docker QA setup](qa/README.md).
+Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example` to `backend/.env`. Set the browser and backend keys for the same development Supabase project. A compatible baseline schema is required. The [configuration and deployment guide](docs/operations/deployment.md) lists the settings and database prerequisites. For a self-contained environment that simulates Cloudflare Workers AI and email, use the [Docker QA setup](qa/README.md).
 
 Run `npm run dev` to start the web app at `http://localhost:3000` and the Socket.IO server at `http://localhost:4000`. The backend exposes a health check at `/health`. When working with a hosted backend, set `NEXT_PUBLIC_SOCKET_URL` and configure the server's allowed frontend origin.
 

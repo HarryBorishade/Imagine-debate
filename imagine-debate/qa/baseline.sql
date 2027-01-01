@@ -32,4 +32,6 @@ alter table public.debate_judgements enable row level security;
 create policy "Authenticated users can read debate judgements" on public.debate_judgements
  for select to authenticated using (true);
 
-insert into public.debates(id,topic,status) values('1000','Legacy fixture','completed');
+-- This legacy row has no participants or transcript and cannot be judged.
+insert into public.debates(id,topic,status,appraisal_status)
+ values('1000','Legacy fixture','completed','not_ready');

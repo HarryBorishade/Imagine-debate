@@ -6,7 +6,7 @@ const ts=createRequire('/app/backend/package.json')('typescript');
 function sourceFns(path,names,constants=[]){
  const file=fs.readFileSync(path,'utf8'),ast=ts.createSourceFile('input.ts',file,ts.ScriptTarget.Latest,true);
  const selected=ast.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.includes(n.name?.text)||ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>constants.includes(d.name.text)));
- const js=ts.transpileModule(selected.map(n=>n.getText(ast)).join('\n'),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ const js=ts.transpileModule(selected.map(n=>n.getText(ast).replace(/^export /,'')).join('\n'),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
  return new Function(js+';return {'+names.join(',')+'}')();
 }
 const judge=sourceFns('/app/supabase/functions/judge-debate/judge.ts',['formatTranscript','buildInitialPrompt','calculateTotal','validateJudgeResult','shouldEscalate'],['CLOSE_SCORE_THRESHOLD','LOW_CONFIDENCE_THRESHOLD']);

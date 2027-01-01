@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {service,anon,user,good,denied,request,rpc,rows,create,roomArgs,connect,wait,sleep,caseRun as run} from './helpers.mjs';
+import {service,anon,user,good,denied,request,rpc,rows,create,roomArgs,connect,wait,sleep,waitForReview,caseRun as run} from './helpers.mjs';
 const [a,b,c]=await Promise.all(['a','b','c'].map(n=>user(n)));
 async function stored(mode='classic_v1',ranked=true,options={}) {
  const code=await create(a,mode,ranked);
@@ -12,9 +12,39 @@ const judge=(t,code,retry=false)=>request('/functions/v1/judge-debate',t,{debate
 const report=(p,code,reason)=>request('/functions/v1/submit-report',p.t,{debateId:code,reason});
 const observed=async code=>(await rows('debates','id=eq.'+code))[0];
 const tally=async()=>good(await request('/qa/counters'));
-await run('H03-C/incomplete',async()=>{const code=await stored('classic_v1',true,{messages:false}),before=await tally();denied(await judge(service,code));assert.equal((await tally()).judge,before.judge);assert.equal((await observed(code)).rating_applied,false);});
-await run('H04-C',async()=>{const code=await stored(),before=await tally();const replies=await Promise.all([judge(service,code),judge(service,code)]);assert.ok(replies.some(r=>r.status===200));assert.ok(replies.every(r=>[200,409].includes(r.status)));const saved=await observed(code);assert.equal(saved.rating_applied,true);assert.equal((await tally()).judge,before.judge+1);assert.deepEqual(good(await judge(a.t,code)).appraisal,saved.appraisal_result);assert.equal((await tally()).judge,before.judge+1);return {code,statuses:replies.map(r=>r.status),modelCalls:1};});
-await run('H05-C/provider-outage',async()=>{const code=await stored();good(await request('/qa/fault?value=judge',service,{}));try{denied(await judge(service,code));const r=await observed(code);assert.equal(r.appraisal_result,null);assert.equal(r.rating_applied,false);assert.equal(r.appraisal_status,'failed');}finally{good(await request('/qa/fault?value=none',service,{}));}assert.equal((await judge(b.t,code,true)).status,202);good(await judge(service,code));assert.equal((await observed(code)).rating_applied,true);return code;});
+await run('H03-C/incomplete',async()=>{
+ const code=await stored('classic_v1',true,{messages:false}),before=await tally();
+ assert.equal((await judge(service,code)).status,202);
+ const saved=await waitForReview(code,r=>r.appraisal_status==='failed');
+ assert.equal((await tally()).judge,before.judge);
+ assert.equal(saved.rating_applied,false);
+});
+await run('H04-C',async()=>{
+ const code=await stored(),before=await tally();
+ const replies=await Promise.all([judge(service,code),judge(a.t,code)]);
+ assert.ok(replies.every(r=>[200,202].includes(r.status)));
+ const saved=await waitForReview(code,r=>r.rating_applied);
+ assert.equal((await tally()).judge,before.judge+1);
+ assert.deepEqual(good(await judge(a.t,code)).appraisal,saved.appraisal_result);
+ assert.equal((await tally()).judge,before.judge+1);
+ return {code,statuses:replies.map(r=>r.status),modelCalls:1};
+});
+await run('H05-C/provider-outage',async()=>{
+ const code=await stored();
+ good(await request('/qa/fault?value=judge',service,{}));
+ try{
+  assert.equal((await judge(service,code)).status,202);
+  const r=await waitForReview(code,r=>r.appraisal_retry_at);
+  assert.equal(r.appraisal_result,null);
+  assert.equal(r.rating_applied,false);
+  assert.equal(r.appraisal_status,'pending');
+  assert.ok(Date.parse(r.appraisal_retry_at)-Date.now()>290000);
+ }finally{good(await request('/qa/fault?value=none',service,{}));}
+ good(await request('/rest/v1/debates?id=eq.'+code,service,{appraisal_retry_at:new Date(0).toISOString()},'PATCH'));
+ assert.equal((await judge(service,code)).status,202);
+ await waitForReview(code,r=>r.rating_applied);
+ return code;
+});
 await run('P02-U/component',async()=>{const code=await stored(),before=(await rows('reports','debate_id=eq.'+code)).length;
  denied(await report(a,code,'short'));denied(await report(c,code,'Synthetic unrelated report'));assert.equal((await rows('reports','debate_id=eq.'+code)).length,before);
  good(await report(a,code,'Synthetic participant report'));const [r]=await rows('reports','debate_id=eq.'+code);assert.equal(r.reporter_id,a.id);assert.equal(r.reported_user_id,b.id);});
