@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BrandLink } from "@/components/BrandLink";
 import { supabase } from "@/supabaseClient";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import {
@@ -284,9 +285,7 @@ export default function SettingsPage() {
     <div className="min-h-screen bg-ink text-cream">
       <header className="border-b border-line bg-ink/90">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <Link href="/" className="font-serif text-lg tracking-tight text-cream">
-            Imagine Debate
-          </Link>
+          <BrandLink />
         </div>
       </header>
 

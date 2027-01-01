@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLink } from "@/components/BrandLink";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/supabaseClient";
@@ -93,7 +94,12 @@ export default function FriendsPage() {
 
   return (
     <div className="min-h-screen bg-ink text-cream">
-      <header className="border-b border-line"><div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5"><Link href="/dashboard" className="font-serif text-lg">Imagine Debate</Link><Link href="/settings" className="text-sm text-accent hover:underline">Settings</Link></div></header>
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
+          <BrandLink href="/dashboard" />
+          <Link href="/settings" className="text-sm text-accent hover:underline">Settings</Link>
+        </div>
+      </header>
       <main className="mx-auto max-w-4xl space-y-6 px-5 py-10">
         <div><p className="eyebrow">Your connections</p><h1 className="mt-3 font-serif text-3xl">Friends</h1><p className="mt-2 text-sm text-muted">Search for an exact public handle, accept requests and invite friends to a debate.</p></div>
         {error && <p role="alert" className="rounded-lg border border-against/30 bg-against/10 p-3 text-sm text-rose-200">{error}</p>}

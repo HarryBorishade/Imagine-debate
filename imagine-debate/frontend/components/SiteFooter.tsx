@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE, FOOTER_NAV } from "@/lib/site";
+import { BrandLink } from "./BrandLink";
 import { CookiePreferencesButton } from "./CookiePreferencesButton";
 
 // Shared footer for marketing, legal, and app-adjacent pages. Cross-links every
@@ -12,9 +13,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-5 py-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Link href="/" className="font-serif text-lg tracking-tight text-cream">
-              {SITE.name}
-            </Link>
+            <BrandLink />
             <p className="mt-3 max-w-xs text-sm leading-6 text-muted-2">
               {SITE.tagline} Structured rooms for sharper arguments.
             </p>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { BrandLink } from "@/components/BrandLink";
 import { supabase } from "@/supabaseClient";
 import { LocalAuthNotice } from "@/components/LocalAuthNotice";
 
@@ -74,9 +75,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col bg-ink px-4 py-10 text-cream">
       <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="eyebrow mb-10 inline-flex">
-          Imagine Debate
-        </Link>
+        <BrandLink className="mb-10" />
 
         <div className="card-panel p-7 sm:p-9">
           <div className="mb-7">

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BrandLink } from "@/components/BrandLink";
 import { supabase } from "@/supabaseClient";
 
 type HistoryRange = 7 | 30;
@@ -182,9 +183,7 @@ export default function Dashboard() {
       <header className="border-b border-line bg-ink/90">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Link href="/" className="eyebrow">
-              Imagine Debate
-            </Link>
+            <BrandLink />
             <h1 className="mt-3 font-serif text-3xl tracking-tight text-[#fffaf0]">
               Dashboard
             </h1>

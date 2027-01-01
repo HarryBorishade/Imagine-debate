@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/supabaseClient";
 import { SiteFooter } from "@/components/SiteFooter";
+import { BrandLink } from "@/components/BrandLink";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/lib/site";
 
@@ -213,9 +214,7 @@ export default function Home() {
     <div className="min-h-screen bg-ink text-cream">
       <nav className="sticky top-0 z-40 border-b border-line bg-ink/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link href="/" className="font-serif text-lg tracking-tight">
-            Imagine Debate
-          </Link>
+          <BrandLink nameClassName="max-[359px]:sr-only" />
 
           <div className="flex items-center gap-4 text-sm sm:gap-5">
             <Link
